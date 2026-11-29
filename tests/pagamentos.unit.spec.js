@@ -47,6 +47,9 @@ test('estorno tira os dias daquele pedido uma vez só', () => {
 test('pedido Pix leva valor do servidor e situação reconhece pago e estorno', () => {
   const corpo = corpoPedidoPix({ valor: PERIODOS.mensal.valor, referencia: 'akr-mensal-u1-a1b2c3d4e5', email: 'a@b.c', descricao: 'Pro' })
   assert.equal(corpo.total_amount, '14.90')
+  assert.deepEqual(corpo.payer, { email: 'a@b.c' })
+  const teste = corpoPedidoPix({ valor: '14.90', referencia: 'akr-mensal-u1-a1b2c3d4e5', email: 'a@b.c', descricao: 'Pro', nomeTeste: 'APRO' })
+  assert.deepEqual(teste.payer, { email: 'test_payer@example.com', first_name: 'APRO' })
   assert.equal(corpo.transactions.payments[0].payment_method.id, 'pix')
   assert.equal(situacaoDoPedido({ status: 'processed', status_detail: 'accredited' }), 'pago')
   assert.equal(situacaoDoPedido({ status: 'refunded' }), 'estornado')

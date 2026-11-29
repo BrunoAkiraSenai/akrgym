@@ -14,8 +14,10 @@ Preço e duração ficam em `src/assinatura.js`. A venda só abre com `PAGAMENTO
 3. Webhooks da aplicação, modo de teste: URL
    `https://akrgym-pagamentos-staging.akrgym-analisar-refeicao-worker.workers.dev/webhook`, evento **Order**.
    Copie a assinatura secreta: `npx wrangler secret put MP_WEBHOOK_SECRET --env staging`
-4. Conta de serviço do Firebase (o JSON inteiro):
-   `npx wrangler secret put FIREBASE_SERVICE_ACCOUNT --env staging < caminho\do\arquivo.json`
+4. Conta de serviço própria, só com o papel **Usuário do Cloud Datastore** (o JSON inteiro).
+   No PowerShell o `<` não funciona, por isso o `cmd`:
+   `cmd /c "npx wrangler secret put FIREBASE_SERVICE_ACCOUNT --env staging < token\akrgym-pagamentos.json"`
+   O teste (staging) usa o mesmo Firestore do site: o Pro de um Pix de teste vale para a conta usada no teste.
 5. Publicar: `npx wrangler deploy --env staging`
 
 Produção: os mesmos passos sem `--env staging`, com as credenciais de produção,

@@ -59,7 +59,7 @@ async function criarCobranca(request, env, origin) {
   const { valor, nome } = PERIODOS[periodo]
   const sufixo = sufixoAleatorio()
   try {
-    const pix = await criarPix(env, { valor, referencia: criarReferencia(periodo, uid, sufixo), email: token.email, descricao: nome }, `${uid}-${sufixo}`)
+    const pix = await criarPix(env, { valor, referencia: criarReferencia(periodo, uid, sufixo), email: token.email, descricao: nome, nomeTeste: env.MP_PAGADOR_TESTE }, `${uid}-${sufixo}`)
     const resposta = { ...pix, periodo, valor, expiraEm: new Date(Date.now() + PIX_GUARDADO_S * 1000).toISOString() }
     await kv.put(chavePix, JSON.stringify(resposta), { expirationTtl: PIX_GUARDADO_S })
     return json(resposta, 200, origin)

@@ -34,6 +34,8 @@ FIREBASE_APP_ID = "1:272661727889:web:532c4b51c35afa28d64d30"
 ALLOWED_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173"
 ALLOW_LOCAL_ORIGIN = "true"
 PAGAMENTOS_ATIVOS = "true"
+# Só no teste: pagador fictício que o Mercado Pago aprova automaticamente.
+MP_PAGADOR_TESTE = "APRO"
 
 [[env.staging.kv_namespaces]]
 binding = "USO_IA"

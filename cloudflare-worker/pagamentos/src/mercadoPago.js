@@ -16,7 +16,7 @@ async function chamar(env, caminho, opcoes = {}, fetcher = fetch) {
   return corpo
 }
 
-export function corpoPedidoPix({ valor, referencia, email, descricao }) {
+export function corpoPedidoPix({ valor, referencia, email, descricao, nomeTeste }) {
   return {
     type: 'online',
     total_amount: valor,
@@ -24,7 +24,8 @@ export function corpoPedidoPix({ valor, referencia, email, descricao }) {
     description: descricao,
     processing_mode: 'automatic',
     transactions: { payments: [{ amount: valor, payment_method: { id: 'pix', type: 'bank_transfer' }, expiration_time: VALIDADE_PIX }] },
-    payer: { email },
+    // No modo de teste, o nome "APRO" faz o Mercado Pago aprovar o Pix sozinho.
+    payer: nomeTeste ? { email: 'test_payer@example.com', first_name: nomeTeste } : { email },
   }
 }
 
