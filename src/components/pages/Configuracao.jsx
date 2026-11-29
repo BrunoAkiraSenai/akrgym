@@ -13,6 +13,7 @@ import { focusTabWithArrowKey } from '../../utils/rovingTabs'
 import { dataTreinoParaDate, normalizarMetaSemanal } from '../../utils/fitness'
 import { duplicarRotina, estimarDuracaoMinutos, exerciseId, garantirIdsExercicios, gerarIdRotina, moverRotina, nomesDeExerciciosCompativeis, novoIdExercicio, ordenarRotinas, reordenarExercicios, sugerirProximaDivisao, valoresDoExercicio } from '../../utils/workoutSession'
 import ConfirmModal from '../ConfirmModal'
+import CalculadoraMetas from '../CalculadoraMetas'
 
 function gerarIdRefeicao() {
   return `refeicao_${Date.now()}`
@@ -72,6 +73,7 @@ export default function Configuracao({ abaInicial }) {
   const [aba, setAba] = useState(abaInicial || 'treinos')
   const [expandedKey, setExpandedKey] = useState(null)
   const [expandedMeal, setExpandedMeal] = useState(null)
+  const [calculadoraAberta, setCalculadoraAberta] = useState(false)
   // Divisão que a Home sugere como próxima (pela ordem e pelo último treino).
   const [proximaChave, setProximaChave] = useState(null)
   const [showNewRoutine, setShowNewRoutine] = useState(false)
@@ -465,6 +467,12 @@ export default function Configuracao({ abaInicial }) {
     const n = { ...config, metas: { ...(config.metas || {}), [campo]: valor } }
     setConfig(n)
     setAlteracaoPendente(true)
+  }
+
+  const usarMetasCalculadas = metas => {
+    setConfig(atual => ({ ...atual, metas }))
+    setAlteracaoPendente(true)
+    setCalculadoraAberta(false)
   }
 
   const updateRefeicao = (idx, campo, valor) => {
@@ -915,6 +923,10 @@ export default function Configuracao({ abaInicial }) {
 
           <div className="settings-goals card-premium cfg-block">
             <div><h3 className="cfg-block-title">Metas diárias</h3><p className="cfg-subtitle">Orientam o progresso mostrado no Diário.</p></div>
+            <button type="button" className="cfg-btn cfg-btn-outline" aria-expanded={calculadoraAberta} onClick={() => setCalculadoraAberta(aberta => !aberta)}>
+              {calculadoraAberta ? 'Fechar calculadora' : 'Calcular minhas metas'}
+            </button>
+            {calculadoraAberta && <CalculadoraMetas onUsar={usarMetasCalculadas} />}
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
               {[
                 { key: 'kcal', label: 'Calorias', unit: 'kcal', val: config.metas?.kcal ?? 1970 },

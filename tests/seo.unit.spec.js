@@ -7,6 +7,7 @@ const read = (file) => readFileSync(new URL(file, root), 'utf8')
 const publicPages = ['treinos', 'dieta', 'progresso', 'sobre', 'ajuda']
 const sitemapUrls = [
   'https://akrgym.com/',
+  'https://akrgym.com/calculadora',
   ...publicPages.map((page) => `https://akrgym.com/${page}`),
 ]
 
@@ -49,7 +50,7 @@ test('o app fica em /app, fora da busca', () => {
   const vite = read('vite.config.js')
   assert.match(vite, /start_url: '\/app'/)
   assert.match(vite, /id: '\/'/)
-  assert.match(vite, /input: \{ index: 'index\.html', app: 'app\.html' \}/)
+  assert.match(vite, /input: \{ index: 'index\.html', app: 'app\.html', calculadora: 'calculadora\.html' \}/)
 })
 
 test('robots e sitemap listam somente URLs públicas canônicas e acessíveis', () => {

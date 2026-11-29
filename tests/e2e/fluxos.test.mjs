@@ -1,7 +1,7 @@
 // Fluxos principais rodando no app real (laboratório com Firebase falso).
 import test, { after } from 'node:test'
 import assert from 'node:assert/strict'
-import { abrirApp, fecharNavegador, lerDoc, listarDocs, navegar, UID } from './lab.mjs'
+import { abrirApp, fecharNavegador, lerDoc, listarDocs, navegar, LAB_URL, UID } from './lab.mjs'
 
 after(fecharNavegador)
 
@@ -95,6 +95,59 @@ test('excluir conta apaga os dados e volta para o login', async () => {
   await page.getByLabel('E-mail').first().waitFor({ timeout: 15000 })
   const restantes = await listarDocs(page, `users/${UID}/`)
   assert.deepEqual(restantes, [])
+  assert.deepEqual(erros, [])
+  await contexto.close()
+})
+
+test('calculadora nas Configurações troca as metas da dieta', async () => {
+  const { page, contexto, erros } = await abrirApp()
+  await navegar(page, 'Configurar')
+  await page.getByRole('tab', { name: 'Dieta' }).click()
+  await page.getByRole('button', { name: 'Calcular minhas metas' }).click()
+  const form = page.locator('.calc-form')
+  await form.getByLabel('Sexo (para a fórmula)').selectOption('homem')
+  await form.getByLabel('Idade', { exact: true }).fill('25')
+  await form.getByLabel('Peso (kg)').fill('80')
+  await form.getByLabel('Altura (cm)').fill('180')
+  await form.getByLabel('Atividade').selectOption('moderado')
+  await form.getByRole('button', { name: 'Calcular' }).click()
+  await form.getByRole('button', { name: 'Usar estas metas' }).click()
+  await page.waitForFunction(caminho => window.__labDocs.get(caminho)?.metas?.kcal === 2800, `users/${UID}/config/data`, { timeout: 10000 })
+  assert.deepEqual(erros, [])
+  await contexto.close()
+})
+
+test('metas da página pública só valem depois de confirmar no app', async () => {
+  const { page, contexto, erros } = await abrirApp()
+  await page.goto(`${LAB_URL}/calculadora.html`)
+  await page.getByLabel('Sexo (para a fórmula)').selectOption('mulher')
+  await page.getByLabel('Idade', { exact: true }).fill('30')
+  await page.getByLabel('Peso (kg)').fill('62,5')
+  await page.getByLabel('Altura (cm)').fill('165')
+  await page.getByRole('button', { name: 'Calcular' }).click()
+  const kcal = Number((await page.locator('#kcal').textContent()).replace('.', ''))
+  await page.getByRole('link', { name: 'Usar no meu diário' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Confirmar' }).click()
+  await page.waitForFunction(([caminho, valor]) => window.__labDocs.get(caminho)?.metas?.kcal === valor, [`users/${UID}/config/data`, kcal], { timeout: 10000 })
+  assert.equal(await page.evaluate(() => localStorage.getItem('akrgym-metas-calculadas')), null)
+  assert.deepEqual(erros, [])
+  await contexto.close()
+})
+
+test('cadastro inicial grava o plano com as metas calculadas pela pessoa', async () => {
+  const { page, contexto, erros } = await abrirApp({ scene: 'novo' })
+  for (const nome of [/Plano Recomendado/, /^Homem/, /iniciante/i, /^Manter Saúde/]) await page.getByRole('button', { name: nome }).click()
+  const form = page.locator('.calc-form')
+  await form.getByLabel('Idade', { exact: true }).fill('25')
+  await form.getByLabel('Peso (kg)').fill('80')
+  await form.getByLabel('Altura (cm)').fill('180')
+  await form.getByRole('button', { name: 'Calcular' }).click()
+  await form.getByRole('button', { name: 'Usar estas metas' }).click()
+  await page.getByRole('button', { name: 'Confirmar Plano' }).click()
+  await page.waitForFunction(caminho => window.__labDocs.get(caminho)?.onboardingConcluido === true, `users/${UID}/config/data`, { timeout: 10000 })
+  const config = await lerDoc(page, `users/${UID}/config/data`)
+  assert.equal(config.metas.kcal, 2480)
+  assert.equal('peso' in config, false)
   assert.deepEqual(erros, [])
   await contexto.close()
 })

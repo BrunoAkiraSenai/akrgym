@@ -29,6 +29,7 @@ controla tudo isso, de acordo com a Lei Geral de Proteção de Dados (Lei 13.709
 | Contagem de uso da IA (quantas análises por dia e por mês) | Gerada pelo app | Aplicar o limite diário |
 | Perfil de amigos (nome, foto, código de amizade) e resumo da dieta compartilhado | Só se você ativar Amigos | Mostrar seu progresso a quem você aceitou |
 | Preferências no aparelho (tema, tempo de descanso, modo do treino) | Ficam no seu navegador | Lembrar suas escolhas |
+| Sexo, idade, peso e altura digitados na calculadora | Você informa | Estimar metas no próprio aparelho; não são enviados nem guardados. Só as metas resultantes são salvas, se você confirmar |
 
 Peso, medidas e alimentação podem revelar informações sobre a sua saúde. A LGPD os trata
 como **dados sensíveis**, e nós os usamos **apenas com o seu consentimento**, só para as

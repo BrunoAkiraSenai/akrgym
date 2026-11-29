@@ -2025,3 +2025,16 @@ button.home-next:focus-visible { outline: 2px solid var(--brand-bright); outline
 [data-theme="lava"] .cfg-save-retry { color: #b42318; }
 [data-theme="lava"] .cfg-btn-solid { color: #ffffff; }
 [data-theme="lava"] .cfg-btn-outline, [data-theme="lava"] .cfg-icon-btn { background: rgba(255,255,255,0.6); }
+
+/* ===== Calculadora de metas ===== */
+.calc-form { display: flex; flex-direction: column; gap: 0.75rem; }
+.calc-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.calc-largo { grid-column: 1 / -1; }
+.calc-campo { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; color: var(--text-secondary); font-size: 0.72rem; font-weight: 700; }
+.calc-campo input, .calc-campo select { width: 100%; min-height: 2.75rem; border: 1px solid var(--border-subtle); border-radius: 0.7rem; padding: 0 0.7rem; color: var(--text-primary); background: var(--bg-deep); font-size: 1rem; }
+.calc-campo [aria-invalid="true"] { border-color: #f87171; }
+.calc-botao { width: 100%; min-height: 2.75rem; }
+.calc-erro { color: var(--text-primary); font-size: 0.8rem; border-left: 3px solid #f87171; padding-left: 0.6rem; }
+.calc-resultado { display: flex; flex-direction: column; gap: 0.45rem; border: 1px solid rgba(var(--brand-rgb), 0.35); border-radius: 0.9rem; padding: 0.85rem; background: rgba(var(--brand-rgb), 0.08); color: var(--text-primary); font-size: 0.82rem; }
+.calc-resultado strong { font-size: 1.15rem; }
+.calc-resultado small { color: var(--text-secondary); font-size: 0.72rem; line-height: 1.5; }

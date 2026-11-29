@@ -19,11 +19,13 @@ const diasAtras = n => { const d = new Date(); d.setDate(d.getDate() - n); d.set
 
 // Plano
 const treinos = Object.fromEntries(Object.entries(PROTOCOLO_BASE).map(([k, r]) => [k, { ...clone(r), exercicios: r.exercicios.map(e => ({ ...e, descanso_segundos: 120 })) }]))
-docs.set(`users/${UID}/config/data`, scene === 'vazio'
+docs.set(`users/${UID}/config/data`, scene === 'novo'
+  ? { onboardingConcluido: false, metas: clone(METAS_DIARIAS), refeicoes: [], treinos: {} }
+  : scene === 'vazio'
   ? { onboardingConcluido: true, metas: clone(METAS_DIARIAS), refeicoes: [], treinos: {} }
   : { onboardingConcluido: true, metas: clone(METAS_DIARIAS), refeicoes: clone(REFEICOES), treinos })
 
-if (scene !== 'vazio') {
+if (scene !== 'vazio' && scene !== 'novo') {
   // Diário: 45 dias com mistura de dias no plano, fora e sem registro.
   for (let i = 0; i < 45; i++) {
     const data = dia(diasAtras(i))

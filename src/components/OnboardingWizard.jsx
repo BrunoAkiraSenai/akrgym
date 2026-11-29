@@ -6,6 +6,9 @@ import PROTOCOLO_BASE from '../config/protocolo'
 import { REFEICOES, METAS_DIARIAS } from '../config/dieta'
 import { TREINOS_FEMININOS, DIETAS_FEMININAS } from '../config/perfilFeminino'
 import { Dumbbell, Sparkles, Zap, Check, Loader, Apple } from 'lucide-react'
+import CalculadoraMetas from './CalculadoraMetas'
+
+const OBJETIVO_DA_CALCULADORA = { perder_peso: 'perder', ganhar_massa: 'ganhar', manter_saude: 'manter' }
 
 const TEMPLATES = {
   experiencia: {
@@ -110,6 +113,8 @@ export default function OnboardingWizard({ onComplete }) {
   const [perfilGenero, setPerfilGenero] = useState(null)
   const [experience, setExperience] = useState(null)
   const [objetivo, setObjetivo] = useState(null)
+  // Metas calculadas pelo corpo da pessoa; null usa as do plano sugerido.
+  const [metasProprias, setMetasProprias] = useState(null)
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState(null)
   const [verificando, setVerificando] = useState(true)
@@ -188,7 +193,7 @@ export default function OnboardingWizard({ onComplete }) {
       await setDoc(doc(db, 'users', user.uid, 'config', 'data'), {
         treinos: nivel.treinos,
         refeicoes: obj.refeicoes,
-        metas: obj.metas,
+        metas: metasProprias || obj.metas,
         perfilGenero,
         onboardingConcluido: true,
       })
@@ -332,12 +337,29 @@ export default function OnboardingWizard({ onComplete }) {
           { key: 'ganhar_massa', label: 'Ganhar Massa Muscular', desc: 'Superávit calórico controlado' },
           { key: 'manter_saude', label: 'Manter Saúde', desc: 'Equilíbrio entre treino e alimentação' },
         ].map(obj => (
-          <button type="button" key={obj.key} onClick={() => { setObjetivo(obj.key); setEtapa('revisao') }}
+          <button type="button" key={obj.key} onClick={() => { setObjetivo(obj.key); setMetasProprias(null); setEtapa('corpo') }}
             className={`card-premium p-4 text-left transition active:scale-[0.97] ${objetivo === obj.key ? 'border-emerald-500/40' : ''}`}>
             <span className="text-white font-semibold text-sm">{obj.label}</span>
             <p className="text-neutral-500 text-xs mt-0.5">{obj.desc}</p>
           </button>
         ))}
+      </div>
+    )
+  }
+
+  if (etapa === 'corpo') {
+    return (
+      <div className="flex flex-col gap-3 px-4 py-8 max-w-md mx-auto">
+        <button type="button" onClick={() => setEtapa('objetivo')} className="text-neutral-500 hover:text-white text-xs self-start mb-2">← Voltar</button>
+        <h2 className="text-white font-bold text-lg">Calcular suas metas</h2>
+        <p className="text-neutral-400 text-xs mb-1">Com idade, peso e altura a meta fica do seu tamanho. Esses dados não são salvos.</p>
+        <CalculadoraMetas
+          sexoInicial={perfilGenero === 'mulher' || perfilGenero === 'homem' ? perfilGenero : ''}
+          objetivoInicial={OBJETIVO_DA_CALCULADORA[objetivo]}
+          fixarObjetivo
+          onUsar={metas => { setMetasProprias(metas); setEtapa('revisao') }}
+        />
+        <button type="button" onClick={() => { setMetasProprias(null); setEtapa('revisao') }} className="text-neutral-400 hover:text-white text-xs py-3">Pular e usar a sugestão pronta</button>
       </div>
     )
   }
@@ -351,7 +373,7 @@ export default function OnboardingWizard({ onComplete }) {
     const totalExercicios = Object.values(nivelNome.treinos).reduce((s, t) => s + (t.exercicios?.length || 0), 0)
     return (
       <div className="flex flex-col gap-3 px-4 py-8 max-w-md mx-auto">
-        <button type="button" onClick={() => setEtapa('objetivo')} className="text-neutral-500 hover:text-white text-xs self-start mb-2">← Voltar</button>
+        <button type="button" onClick={() => setEtapa('corpo')} className="text-neutral-500 hover:text-white text-xs self-start mb-2">← Voltar</button>
         <h2 className="text-white font-bold text-lg">Revisão do Plano</h2>
         <div className="card-premium p-4 space-y-2">
           <div className="flex justify-between text-xs"><span className="text-neutral-400">Nível</span><span className="text-white font-medium">{nivelLabel[experience]}</span></div>
@@ -360,8 +382,9 @@ export default function OnboardingWizard({ onComplete }) {
           <div className="flex justify-between text-xs"><span className="text-neutral-400">Treinos</span><span className="text-white font-medium">{Object.keys(nivelNome.treinos).length} divisões</span></div>
           <div className="flex justify-between text-xs"><span className="text-neutral-400">Exercícios</span><span className="text-white font-medium">{totalExercicios} no total</span></div>
           <div className="flex justify-between text-xs"><span className="text-neutral-400">Refeições</span><span className="text-white font-medium">{objData.refeicoes.length} por dia</span></div>
-          <div className="flex justify-between text-xs"><span className="text-neutral-400">Meta calórica</span><span className="text-white font-medium">{objData.metas.kcal} kcal/dia</span></div>
+          <div className="flex justify-between text-xs"><span className="text-neutral-400">Meta calórica</span><span className="text-white font-medium">{(metasProprias || objData.metas).kcal} kcal/dia</span></div>
         </div>
+        {metasProprias && <p className="text-neutral-400 text-[11px] leading-relaxed">As refeições sugeridas somam cerca de {objData.refeicoes.reduce((soma, r) => soma + r.kcal, 0)} kcal. Ajuste as porções em Configurar para chegar à sua meta.</p>}
         <button type="button" onClick={salvarOpcaoA} disabled={salvando}
           className="btn-primary w-full py-4 flex items-center justify-center gap-2 mt-2">
           {salvando ? <><Loader size={18} className="animate-spin" /> Salvando...</> : <><Check size={18} /> Confirmar Plano</>}

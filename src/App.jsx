@@ -11,6 +11,7 @@ import PageTransition from './components/PageTransition'
 import StartupSplash from './components/StartupSplash'
 import ErrorBoundary from './components/ErrorBoundary'
 import Layout from './components/Layout'
+import MetasDoSite from './components/MetasDoSite'
 
 const Login = lazy(() => import('./components/pages/Login'))
 const Home = lazy(() => import('./components/pages/Home'))
@@ -55,6 +56,8 @@ export default function App() {
   const [rotinaInicial, setRotinaInicial] = useState(null)
   const limparRotinaInicial = useCallback(() => setRotinaInicial(null), [])
   const [mostrarOnboarding, setMostrarOnboarding] = useState(true)
+  // Muda quando algo grava a configuração por fora das telas, para elas recarregarem.
+  const [versaoConfig, setVersaoConfig] = useState(0)
   const conta = useConta(user?.uid)
   // Visitante que tocou em "Criar conta": o login abre sem sair da sessão,
   // para o Login migrar os dados do visitante para a conta nova.
@@ -138,7 +141,7 @@ export default function App() {
   const abrirConfiguracao = aba => { setAbaInicialConfig(aba); setActiveTab('configurar') }
 
   const renderPage = () => {
-    const pageKey = user?.uid || 'guest'
+    const pageKey = `${user?.uid || 'guest'}:${versaoConfig}`
     switch (activeTab) {
       case 'home':
         return <Suspense key={pageKey} fallback={<div className="skeleton skeleton-card" />}><Home onStartWorkout={chave => { setRotinaInicial(typeof chave === 'string' ? chave : null); setActiveTab('treinar') }} onIrParaConfig={abrirConfiguracao} /></Suspense>
@@ -169,6 +172,7 @@ export default function App() {
               {renderPage()}
             </PageTransition>
           </ErrorBoundary>
+          <MetasDoSite onAplicadas={() => setVersaoConfig(v => v + 1)} />
         </Layout>
       )}
       </ContaContext.Provider>

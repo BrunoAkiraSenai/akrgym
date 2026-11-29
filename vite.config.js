@@ -84,8 +84,8 @@ export default defineConfig(() => ({
     ],
     build: {
       rollupOptions: {
-        // Duas páginas: a apresentação pública (index.html) e o app (app.html → /app).
-        input: { index: 'index.html', app: 'app.html' },
+        // Apresentação (index.html), app (app.html → /app) e calculadora pública.
+        input: { index: 'index.html', app: 'app.html', calculadora: 'calculadora.html' },
         output: {
           manualChunks: (id) => {
             if (id.includes('node_modules')) {
