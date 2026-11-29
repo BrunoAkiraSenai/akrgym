@@ -521,7 +521,7 @@ export default function Execucao({ onFinish, onIrParaConfig, activeTab, rotinaIn
           const refKg = Number(ex.ref) > 0 ? Number(ex.ref) : null
           const aqPeso = refKg && ex.tem_aquecimento && !isAgachamento ? Math.round(refKg * 0.6) : null
           const prepPeso = refKg ? Math.round(refKg * 0.85) : null
-          const cargaHoje = Number(ex.carga)
+          const cargaHoje = Number(String(ex.carga).replace(',', '.'))
           const backoffPeso = cargaHoje > 0
             ? (isAgachamento ? Math.round(cargaHoje * 0.9) : Math.round(cargaHoje * 0.85))
             : null
@@ -670,9 +670,10 @@ export default function Execucao({ onFinish, onIrParaConfig, activeTab, rotinaIn
                     <label className="exec-field">
                       <span>Carga (kg)</span>
                       <input
-                      type="number" inputMode="numeric" placeholder="kg"
+                      // Texto com teclado decimal: o numérico do iPhone não tem vírgula (22,5 kg).
+                      type="text" inputMode="decimal" autoComplete="off" placeholder="kg"
                       value={ex.carga}
-                      onChange={e => atualizar(originalIndex, 'carga', e.target.value)}
+                      onChange={e => { if (/^\d{0,4}([.,]\d{0,2})?$/.test(e.target.value)) atualizar(originalIndex, 'carga', e.target.value) }}
                       />
                     </label>
                     <label className="exec-field">
