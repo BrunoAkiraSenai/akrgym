@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { PERIODOS, aplicarEstorno, aplicarPagamento, criarReferencia, lerReferencia } from '../cloudflare-worker/pagamentos/src/assinatura.js'
 import { corpoPedidoPix, situacaoDoPedido, webhookAutentico } from '../cloudflare-worker/pagamentos/src/mercadoPago.js'
 import { deFirestore, paraFirestore } from '../cloudflare-worker/comum/firestore.js'
@@ -147,4 +148,10 @@ test('webhook pago grava o Pro no Firestore e no KV; repetido não soma', async 
 test('cobrança fica fechada enquanto o interruptor estiver desligado', async () => {
   const resposta = await worker.fetch(new Request('https://w.dev/cobrancas', { method: 'POST', headers: { Origin: 'https://akrgym.com' }, body: '{}' }), { PAGAMENTOS_ATIVOS: 'false' })
   assert.equal(resposta.status, 503)
+})
+
+test('Pix guardado só volta se o pedido ainda espera pagamento', () => {
+  const worker = readFileSync(new URL('../cloudflare-worker/pagamentos/src/index.js', import.meta.url), 'utf8')
+  assert.match(worker, /guardado && await aindaPendente\(env, guardado\.id\)/)
+  assert.match(worker, /pedido\?\.status === 'action_required'/)
 })

@@ -30,6 +30,11 @@ const json = (corpo, status, origin) => new Response(JSON.stringify(corpo), {
 const sufixoAleatorio = () => [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(36).padStart(2, '0')).join('').slice(0, 16)
 const horaAtual = () => new Date().toISOString().slice(0, 13)
 
+async function aindaPendente(env, id) {
+  const pedido = await consultarPedido(env, id).catch(() => null)
+  return pedido?.status === 'action_required'
+}
+
 // ===== Cobrança pedida pelo app =====
 async function criarCobranca(request, env, origin) {
   if (env.PAGAMENTOS_ATIVOS !== 'true') return json({ _erro: 'A assinatura ainda não está disponível.' }, 503, origin)
@@ -49,7 +54,9 @@ async function criarCobranca(request, env, origin) {
   // O mesmo Pix ainda válido volta, em vez de criar outro a cada toque.
   const chavePix = `pix:${uid}:${periodo}`
   const guardado = await kv.get(chavePix, 'json').catch(() => null)
-  if (guardado) return json(guardado, 200, origin)
+  // O KV pode devolver por até 1 minuto um Pix já apagado: só vale se o pedido
+  // ainda estiver esperando pagamento.
+  if (guardado && await aindaPendente(env, guardado.id)) return json(guardado, 200, origin)
 
   const chaveLimite = `cobrancas:${uid}:${horaAtual()}`
   const feitas = Number(await kv.get(chaveLimite).catch(() => 0)) || 0

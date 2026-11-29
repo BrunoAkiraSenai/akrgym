@@ -16,20 +16,22 @@ export default function AssinarPro() {
   const [erro, setErro] = useState(null)
   const [copiado, setCopiado] = useState(false)
   const [confirmado, setConfirmado] = useState(false)
-  const expiraAnterior = useRef(expiraEm?.getTime() ?? null)
+  // Validade no momento em que o Pix foi pedido.
+  const expiraAoPedir = useRef(null)
 
   // Com o Pix na tela, a mudança da data de validade é o sinal de que o pagamento entrou.
   useEffect(() => {
-    const atual = expiraEm?.getTime() ?? null
-    if (pix && plano.id === 'pro' && atual !== expiraAnterior.current) {
+    // A confirmação pode chegar antes de o QR aparecer; por isso a comparação é
+    // com a validade de quando a pessoa pediu o Pix.
+    if (pix && plano.id === 'pro' && (expiraEm?.getTime() ?? null) !== expiraAoPedir.current) {
       setConfirmado(true)
       setPix(null)
     }
-    expiraAnterior.current = atual
   }, [expiraEm, plano.id, pix])
 
   const gerar = async () => {
     setGerando(true); setErro(null); setConfirmado(false)
+    expiraAoPedir.current = expiraEm?.getTime() ?? null
     const resposta = await gerarPix(periodo)
     setGerando(false)
     if (resposta._erro) setErro(resposta._erro)
