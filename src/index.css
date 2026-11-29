@@ -2038,3 +2038,5 @@ button.home-next:focus-visible { outline: 2px solid var(--brand-bright); outline
 .calc-resultado { display: flex; flex-direction: column; gap: 0.45rem; border: 1px solid rgba(var(--brand-rgb), 0.35); border-radius: 0.9rem; padding: 0.85rem; background: rgba(var(--brand-rgb), 0.08); color: var(--text-primary); font-size: 0.82rem; }
 .calc-resultado strong { font-size: 1.15rem; }
 .calc-resultado small { color: var(--text-secondary); font-size: 0.72rem; line-height: 1.5; }
+.calc-marcar { display: flex; min-height: 2.75rem; align-items: center; gap: 0.6rem; cursor: pointer; }
+.calc-marcar input { width: 1.15rem; height: 1.15rem; flex: none; accent-color: rgb(var(--brand-rgb)); }

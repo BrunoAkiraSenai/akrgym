@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react'
-import { doc, getDoc, setDoc } from 'firebase/firestore'
+import { addDoc, collection, doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore'
 import { db } from '../firebase'
 import { useUser } from '../context/UserContext'
 import PROTOCOLO_BASE from '../config/protocolo'
@@ -7,8 +7,14 @@ import { REFEICOES, METAS_DIARIAS } from '../config/dieta'
 import { TREINOS_FEMININOS, DIETAS_FEMININAS } from '../config/perfilFeminino'
 import { Dumbbell, Sparkles, Zap, Check, Loader, Apple } from 'lucide-react'
 import CalculadoraMetas from './CalculadoraMetas'
+import { CHAVE_METAS_CALCULADAS, lerMetasCalculadas } from '../utils/calculadoras'
+import { ajustarRefeicoes } from '../utils/porcoes'
 
-const OBJETIVO_DA_CALCULADORA = { perder_peso: 'perder', ganhar_massa: 'ganhar', manter_saude: 'manter' }
+const OBJETIVO_DO_PLANO = { perder: 'perder_peso', ganhar: 'ganhar_massa', manter: 'manter_saude' }
+
+const lerMetasDoSite = () => {
+  try { return lerMetasCalculadas(localStorage.getItem(CHAVE_METAS_CALCULADAS)) } catch { return null }
+}
 
 const TEMPLATES = {
   experiencia: {
@@ -109,12 +115,15 @@ const TEMPLATES = {
 
 export default function OnboardingWizard({ onComplete }) {
   const user = useUser()
-  const [etapa, setEtapa] = useState('opcoes')
+  const [etapa, setEtapa] = useState('corpo')
   const [perfilGenero, setPerfilGenero] = useState(null)
   const [experience, setExperience] = useState(null)
   const [objetivo, setObjetivo] = useState(null)
   // Metas calculadas pelo corpo da pessoa; null usa as do plano sugerido.
   const [metasProprias, setMetasProprias] = useState(null)
+  // Sexo, objetivo e (só se marcado) o peso informados no primeiro passo.
+  const [sobre, setSobre] = useState(null)
+  const [metasDoSite] = useState(lerMetasDoSite)
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState(null)
   const [verificando, setVerificando] = useState(true)
@@ -150,6 +159,21 @@ export default function OnboardingWizard({ onComplete }) {
   // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { verificarPrimeiroAcesso() }, [verificarPrimeiroAcesso])
 
+  // Com as metas da pessoa, as refeições sugeridas acompanham as calorias dela.
+  const refeicoesPara = lista => (metasProprias ? ajustarRefeicoes(lista, metasProprias.kcal) : lista)
+
+  const concluir = async () => {
+    if (sobre?.guardarPeso) {
+      try {
+        await addDoc(collection(db, 'users', user.uid, 'historico_corporal'), { data: new Date(), peso: sobre.peso, createdAt: serverTimestamp() })
+      } catch (err) {
+        console.error('Peso não registrado:', err) // O plano já foi salvo; o peso pode ser anotado em Evolução.
+      }
+    }
+    try { localStorage.removeItem(CHAVE_METAS_CALCULADAS) } catch { /* Sem armazenamento, nada a apagar. */ }
+    onComplete()
+  }
+
   const salvarOpcaoC = async () => {
     setSalvando(true)
     setErro(null)
@@ -166,7 +190,7 @@ export default function OnboardingWizard({ onComplete }) {
           })),
         }
       }
-      const refeicoesLimpas = REFEICOES.map(ref => ({
+      const refeicoesLimpas = refeicoesPara(REFEICOES).map(ref => ({
         ...ref,
         alimentos: ref.alimentos ? [...ref.alimentos] : [],
       }))
@@ -174,9 +198,9 @@ export default function OnboardingWizard({ onComplete }) {
         onboardingConcluido: true,
         treinos: treinosLimpos,
         refeicoes: refeicoesLimpas,
-        metas: METAS_DIARIAS,
+        metas: metasProprias || METAS_DIARIAS,
       })
-      onComplete()
+      await concluir()
     } catch (err) {
       console.error('Erro ao salvar template Akr:', err)
       setErro('Erro ao copiar template. Tente novamente ou escolha outra opção.')
@@ -192,12 +216,12 @@ export default function OnboardingWizard({ onComplete }) {
       const obj = perfilGenero === 'mulher' ? DIETAS_FEMININAS[objetivo] : TEMPLATES.objetivo[objetivo]
       await setDoc(doc(db, 'users', user.uid, 'config', 'data'), {
         treinos: nivel.treinos,
-        refeicoes: obj.refeicoes,
+        refeicoes: refeicoesPara(obj.refeicoes),
         metas: metasProprias || obj.metas,
         perfilGenero,
         onboardingConcluido: true,
       })
-      onComplete()
+      await concluir()
     } catch {
       setErro('Erro ao salvar plano. Tente novamente.')
     }
@@ -213,9 +237,9 @@ export default function OnboardingWizard({ onComplete }) {
         onboardingConcluido: true,
         treinos: {},
         refeicoes: [],
-        metas: METAS_DIARIAS,
+        metas: metasProprias || METAS_DIARIAS,
       })
-      onComplete()
+      await concluir()
     } catch {
       setErro('Erro ao salvar. Tente novamente.')
     }
@@ -234,6 +258,37 @@ export default function OnboardingWizard({ onComplete }) {
     )
   }
 
+  const irParaOpcoes = (metas, dados) => {
+    setMetasProprias(metas)
+    setSobre(dados)
+    setEtapa('opcoes')
+  }
+  // Quem já informou sexo e objetivo não responde de novo no plano recomendado.
+  const abrirRecomendado = () => {
+    if (!sobre) { setEtapa('perfil'); return }
+    setPerfilGenero(sobre.sexo)
+    setObjetivo(OBJETIVO_DO_PLANO[sobre.objetivo])
+    setEtapa('experiencia')
+  }
+
+  if (etapa === 'corpo') {
+    return (
+      <div className="flex flex-col gap-3 px-4 py-8 max-w-md mx-auto">
+        <div className="text-center mb-1">
+          <h1 className="text-xl font-bold text-white tracking-tight">Bem-vindo ao AkrGym!</h1>
+          <p className="text-neutral-400 text-sm mt-1">Conte sobre você para as metas serem do seu tamanho</p>
+        </div>
+        {erro && <div className="bg-red-500/10 border border-red-500/20 rounded-2xl p-3 text-red-400 text-xs" role="alert">{erro}</div>}
+        {metasDoSite && (
+          <button type="button" onClick={() => irParaOpcoes(metasDoSite, null)} className="btn-secondary calc-botao">Usar as {metasDoSite.kcal} kcal que calculei no site</button>
+        )}
+        <CalculadoraMetas oferecerGuardarPeso textoUsar="Continuar com estas metas" onUsar={irParaOpcoes} />
+        <p className="text-neutral-400 text-[11px] leading-relaxed">Idade e altura não são salvas. O peso só é guardado se você marcar a opção.</p>
+        <button type="button" onClick={() => irParaOpcoes(null, null)} className="text-neutral-400 hover:text-white text-xs py-3">Pular por agora</button>
+      </div>
+    )
+  }
+
   if (etapa === 'opcoes') {
     return (
       <div className="flex flex-col gap-4 px-4 py-8 max-w-md mx-auto">
@@ -241,13 +296,14 @@ export default function OnboardingWizard({ onComplete }) {
           <div className="w-14 h-14 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto mb-3">
             <Dumbbell size={28} className="text-emerald-400" />
           </div>
-          <h1 className="text-xl font-bold text-white tracking-tight">Bem-vindo ao AkrGym!</h1>
-          <p className="text-neutral-400 text-sm mt-1">Configure seu plano para começar</p>
+          <h1 className="text-xl font-bold text-white tracking-tight">Agora, seu plano</h1>
+          <p className="text-neutral-400 text-sm mt-1">{metasProprias ? `Sua meta: ${metasProprias.kcal.toLocaleString('pt-BR')} kcal por dia` : 'Você pode calcular suas metas depois em Configurar'}</p>
+          <button type="button" onClick={() => setEtapa('corpo')} disabled={salvando} className="text-neutral-400 hover:text-white text-xs py-2">← Voltar</button>
         </div>
 
         {erro && <div className="bg-red-500/10 border border-red-500/20 rounded-2xl p-3 text-red-400 text-xs" role="alert">{erro}</div>}
 
-        <button type="button" onClick={() => setEtapa('perfil')} disabled={salvando}
+        <button type="button" onClick={abrirRecomendado} disabled={salvando}
           className="card-premium p-5 text-left hover:border-emerald-500/30 transition active:scale-[0.97] disabled:opacity-40">
           <div className="flex items-start gap-3">
             <Sparkles size={22} className="text-emerald-400 shrink-0 mt-0.5" />
@@ -310,11 +366,11 @@ export default function OnboardingWizard({ onComplete }) {
   if (etapa === 'experiencia') {
     return (
       <div className="flex flex-col gap-3 px-4 py-8 max-w-md mx-auto">
-        <button type="button" onClick={() => setEtapa('perfil')} className="text-neutral-500 hover:text-white text-xs self-start mb-2">← Voltar</button>
+        <button type="button" onClick={() => setEtapa(sobre ? 'opcoes' : 'perfil')} className="text-neutral-500 hover:text-white text-xs self-start mb-2">← Voltar</button>
         <h2 className="text-white font-bold text-lg">Qual seu nível?</h2>
         <p className="text-neutral-400 text-xs mb-1">Isso define a quantidade e complexidade dos exercícios</p>
         {['iniciante', 'intermediario', 'avancado'].map(nivel => (
-          <button type="button" key={nivel} onClick={() => { setExperience(nivel); setEtapa('objetivo') }}
+          <button type="button" key={nivel} onClick={() => { setExperience(nivel); setEtapa(sobre ? 'revisao' : 'objetivo') }}
             className={`card-premium p-4 text-left transition active:scale-[0.97] ${experience === nivel ? 'border-emerald-500/40' : ''}`}>
             <span className="text-white font-semibold text-sm capitalize">{nivel}</span>
             <p className="text-neutral-500 text-xs mt-0.5">
@@ -337,29 +393,12 @@ export default function OnboardingWizard({ onComplete }) {
           { key: 'ganhar_massa', label: 'Ganhar Massa Muscular', desc: 'Superávit calórico controlado' },
           { key: 'manter_saude', label: 'Manter Saúde', desc: 'Equilíbrio entre treino e alimentação' },
         ].map(obj => (
-          <button type="button" key={obj.key} onClick={() => { setObjetivo(obj.key); setMetasProprias(null); setEtapa('corpo') }}
+          <button type="button" key={obj.key} onClick={() => { setObjetivo(obj.key); setEtapa('revisao') }}
             className={`card-premium p-4 text-left transition active:scale-[0.97] ${objetivo === obj.key ? 'border-emerald-500/40' : ''}`}>
             <span className="text-white font-semibold text-sm">{obj.label}</span>
             <p className="text-neutral-500 text-xs mt-0.5">{obj.desc}</p>
           </button>
         ))}
-      </div>
-    )
-  }
-
-  if (etapa === 'corpo') {
-    return (
-      <div className="flex flex-col gap-3 px-4 py-8 max-w-md mx-auto">
-        <button type="button" onClick={() => setEtapa('objetivo')} className="text-neutral-500 hover:text-white text-xs self-start mb-2">← Voltar</button>
-        <h2 className="text-white font-bold text-lg">Calcular suas metas</h2>
-        <p className="text-neutral-400 text-xs mb-1">Com idade, peso e altura a meta fica do seu tamanho. Esses dados não são salvos.</p>
-        <CalculadoraMetas
-          sexoInicial={perfilGenero === 'mulher' || perfilGenero === 'homem' ? perfilGenero : ''}
-          objetivoInicial={OBJETIVO_DA_CALCULADORA[objetivo]}
-          fixarObjetivo
-          onUsar={metas => { setMetasProprias(metas); setEtapa('revisao') }}
-        />
-        <button type="button" onClick={() => { setMetasProprias(null); setEtapa('revisao') }} className="text-neutral-400 hover:text-white text-xs py-3">Pular e usar a sugestão pronta</button>
       </div>
     )
   }
@@ -373,7 +412,7 @@ export default function OnboardingWizard({ onComplete }) {
     const totalExercicios = Object.values(nivelNome.treinos).reduce((s, t) => s + (t.exercicios?.length || 0), 0)
     return (
       <div className="flex flex-col gap-3 px-4 py-8 max-w-md mx-auto">
-        <button type="button" onClick={() => setEtapa('corpo')} className="text-neutral-500 hover:text-white text-xs self-start mb-2">← Voltar</button>
+        <button type="button" onClick={() => setEtapa(sobre ? 'experiencia' : 'objetivo')} className="text-neutral-500 hover:text-white text-xs self-start mb-2">← Voltar</button>
         <h2 className="text-white font-bold text-lg">Revisão do Plano</h2>
         <div className="card-premium p-4 space-y-2">
           <div className="flex justify-between text-xs"><span className="text-neutral-400">Nível</span><span className="text-white font-medium">{nivelLabel[experience]}</span></div>
@@ -384,7 +423,7 @@ export default function OnboardingWizard({ onComplete }) {
           <div className="flex justify-between text-xs"><span className="text-neutral-400">Refeições</span><span className="text-white font-medium">{objData.refeicoes.length} por dia</span></div>
           <div className="flex justify-between text-xs"><span className="text-neutral-400">Meta calórica</span><span className="text-white font-medium">{(metasProprias || objData.metas).kcal} kcal/dia</span></div>
         </div>
-        {metasProprias && <p className="text-neutral-400 text-[11px] leading-relaxed">As refeições sugeridas somam cerca de {objData.refeicoes.reduce((soma, r) => soma + r.kcal, 0)} kcal. Ajuste as porções em Configurar para chegar à sua meta.</p>}
+        {metasProprias && <p className="text-neutral-400 text-[11px] leading-relaxed">As porções foram ajustadas para cerca de {refeicoesPara(objData.refeicoes).reduce((soma, r) => soma + r.kcal, 0)} kcal. São aproximadas: confira em Configurar.</p>}
         <button type="button" onClick={salvarOpcaoA} disabled={salvando}
           className="btn-primary w-full py-4 flex items-center justify-center gap-2 mt-2">
           {salvando ? <><Loader size={18} className="animate-spin" /> Salvando...</> : <><Check size={18} /> Confirmar Plano</>}
