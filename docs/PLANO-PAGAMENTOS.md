@@ -3,6 +3,8 @@
 Data: 2026-11-29. Estado: **proposta, aguardando decisões de Bruno**. Nada implementado.
 Fontes lidas por um agente de pesquisa; parte só pelo trecho da busca. Conferir taxas no painel antes de ligar.
 
+**Preço em vigor (2026-11-29): R$ 15,00 por 30 dias e R$ 119,90 por 12 meses**, com o Gemini no plano gratuito por enquanto. A tabela abaixo foi calculada com R$ 14,90.
+
 ## Restrições
 
 - Vendedor é pessoa física. **Pix Automático (renovação sozinha) exige CNPJ ativo há 6 meses** (Res. BCB 482/2025, não lida no texto oficial).

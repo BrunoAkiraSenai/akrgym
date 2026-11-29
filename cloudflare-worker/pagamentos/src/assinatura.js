@@ -3,7 +3,7 @@
 
 // Preço definido aqui, no servidor: o app só escolhe o período.
 export const PERIODOS = {
-  mensal: { valor: '14.90', dias: 30, nome: 'AkrGym Pro, 30 dias' },
+  mensal: { valor: '15.00', dias: 30, nome: 'AkrGym Pro, 30 dias' },
   anual: { valor: '119.90', dias: 365, nome: 'AkrGym Pro, 12 meses' },
 }
 const DIA_MS = 24 * 60 * 60 * 1000

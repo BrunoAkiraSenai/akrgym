@@ -3,7 +3,7 @@ import { auth, appCheck } from '../firebase'
 
 // Preços só para mostrar: quem decide o valor cobrado é o servidor.
 export const PERIODOS_PRO = [
-  { id: 'mensal', preco: 'R$ 14,90', duracao: '30 dias', detalhe: 'Renove quando quiser' },
+  { id: 'mensal', preco: 'R$ 15,00', duracao: '30 dias', detalhe: 'Renove quando quiser' },
   { id: 'anual', preco: 'R$ 119,90', duracao: '12 meses', detalhe: 'Sai por R$ 9,99 ao mês' },
 ]
 
