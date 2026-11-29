@@ -68,6 +68,8 @@ export async function excluirConta(user, aoAvancar = () => {}) {
   for (const nome of ['historico_treinos', 'diario_dieta', 'historico_corporal', 'uso_ia']) {
     await apagarColecao(collection(db, 'users', uid, nome))
   }
+  // Falha aqui (regra antiga no ar) não pode impedir a exclusão do resto.
+  await deleteDoc(assinaturaRef(uid)).catch(() => {})
   await deleteDoc(doc(db, 'users', uid, 'config', 'data'))
   try {
     Object.keys(localStorage).filter(chave => chave.includes(uid) || chave === 'akrgym-app').forEach(chave => localStorage.removeItem(chave))

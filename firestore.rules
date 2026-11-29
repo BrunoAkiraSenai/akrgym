@@ -37,7 +37,9 @@ service cloud.firestore {
     // consegue se dar um plano pago.
     match /users/{userId}/conta/assinatura {
       allow get: if request.auth != null && request.auth.uid == userId;
-      allow write: if false;
+      allow create, update: if false;
+      // Excluir a conta apaga a assinatura junto (LGPD). Apagar nunca dá plano a ninguém.
+      allow delete: if request.auth != null && request.auth.uid == userId;
     }
 
     // USO DA IA por mês (YYYY-MM): total e contagem por dia, só para cima.

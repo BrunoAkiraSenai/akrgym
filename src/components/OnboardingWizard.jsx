@@ -12,6 +12,10 @@ import { ajustarRefeicoes } from '../utils/porcoes'
 
 const OBJETIVO_DO_PLANO = { perder: 'perder_peso', ganhar: 'ganhar_massa', manter: 'manter_saude' }
 
+// Data dos Termos e da Privacidade em vigor; mude junto com as páginas.
+const VERSAO_TERMOS = '2026-11-29'
+const aceiteAgora = () => ({ versao: VERSAO_TERMOS, em: new Date().toISOString() })
+
 const lerMetasDoSite = () => {
   try { return lerMetasCalculadas(localStorage.getItem(CHAVE_METAS_CALCULADAS)) } catch { return null }
 }
@@ -124,6 +128,7 @@ export default function OnboardingWizard({ onComplete }) {
   // Sexo, objetivo e (só se marcado) o peso informados no primeiro passo.
   const [sobre, setSobre] = useState(null)
   const [metasDoSite] = useState(lerMetasDoSite)
+  const [aceito, setAceito] = useState(false)
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState(null)
   const [verificando, setVerificando] = useState(true)
@@ -196,6 +201,7 @@ export default function OnboardingWizard({ onComplete }) {
       }))
       await setDoc(doc(db, 'users', user.uid, 'config', 'data'), {
         onboardingConcluido: true,
+        aceite: aceiteAgora(),
         treinos: treinosLimpos,
         refeicoes: refeicoesLimpas,
         metas: metasProprias || METAS_DIARIAS,
@@ -220,6 +226,7 @@ export default function OnboardingWizard({ onComplete }) {
         metas: metasProprias || obj.metas,
         perfilGenero,
         onboardingConcluido: true,
+        aceite: aceiteAgora(),
       })
       await concluir()
     } catch {
@@ -235,6 +242,7 @@ export default function OnboardingWizard({ onComplete }) {
       // Limpa tudo — salva apenas a flag
       await setDoc(doc(db, 'users', user.uid, 'config', 'data'), {
         onboardingConcluido: true,
+        aceite: aceiteAgora(),
         treinos: {},
         refeicoes: [],
         metas: metasProprias || METAS_DIARIAS,
@@ -259,6 +267,9 @@ export default function OnboardingWizard({ onComplete }) {
   }
 
   const irParaOpcoes = (metas, dados) => {
+    // Dados de saúde só com consentimento: nada segue sem o aceite.
+    if (!aceito) { setErro('Para continuar, marque a caixa de aceite no topo.'); window.scrollTo({ top: 0, behavior: 'smooth' }); return }
+    setErro(null)
     setMetasProprias(metas)
     setSobre(dados)
     setEtapa('opcoes')
@@ -279,6 +290,10 @@ export default function OnboardingWizard({ onComplete }) {
           <p className="text-neutral-400 text-sm mt-1">Conte sobre você para as metas serem do seu tamanho</p>
         </div>
         {erro && <div className="bg-red-500/10 border border-red-500/20 rounded-2xl p-3 text-red-400 text-xs" role="alert">{erro}</div>}
+        <label className="calc-marcar text-xs text-neutral-300">
+          <input type="checkbox" checked={aceito} onChange={e => { setAceito(e.target.checked); setErro(null) }} />
+          <span>Tenho 18 anos ou mais, aceito os <a className="link-termos" href="/termos" target="_blank" rel="noopener">Termos de Uso</a> e a <a className="link-termos" href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a> e autorizo o uso dos meus dados de saúde para o app funcionar.</span>
+        </label>
         {metasDoSite && (
           <button type="button" onClick={() => irParaOpcoes(metasDoSite, null)} className="btn-secondary calc-botao">Usar as {metasDoSite.kcal} kcal que calculei no site</button>
         )}

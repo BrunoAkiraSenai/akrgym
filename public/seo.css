@@ -71,3 +71,10 @@ h3 { margin: 0 0 .45rem; font-size: 1.05rem; }
 .seo-result dt { color: var(--muted); font-size: .75rem; }
 .seo-result dd { margin: 0; font-size: 1.2rem; font-weight: 800; }
 .seo-result p { color: var(--muted); font-size: .85rem; }
+.seo-legal { max-width: 46rem; }
+.seo-legal h1 { font-size: clamp(2rem, 6vw, 3rem); }
+.seo-legal section { margin-top: 2.2rem; }
+.seo-legal h2 { font-size: 1.25rem; }
+.seo-legal p, .seo-legal li { color: var(--muted); font-size: .92rem; }
+.seo-legal a { color: var(--brand); }
+.seo-legal strong { color: var(--text); }

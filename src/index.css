@@ -2054,3 +2054,4 @@ button.home-next:focus-visible { outline: 2px solid var(--brand-bright); outline
 .pro-codigo { width: 100%; border: 1px solid var(--border-subtle); border-radius: 0.6rem; padding: 0.5rem; background: var(--bg-deep); color: var(--text-secondary); font-size: 0.7rem; word-break: break-all; resize: none; }
 .pro-espera, .pro-ok { display: flex; align-items: center; gap: 0.4rem; color: var(--text-secondary); font-size: 0.75rem; }
 .pro-ok { color: var(--text-primary); margin-top: 0.5rem; }
+.link-termos { color: var(--text-primary); text-decoration: underline; text-underline-offset: 2px; }

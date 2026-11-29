@@ -552,6 +552,8 @@ describe('AkrGym Firestore Rules — plano e conta', () => {
     await assertSucceeds(authedDb(ALICE).doc(`users/${ALICE}/conta/assinatura`).get())
     await assertFails(authedDb(BOB).doc(`users/${ALICE}/conta/assinatura`).get())
     await assertFails(authedDb(ALICE).doc(`users/${ALICE}/conta/assinatura`).set({ plano: 'pro', status: 'ativa' }))
+    await assertFails(authedDb(BOB).doc(`users/${ALICE}/conta/assinatura`).delete())
+    await assertSucceeds(authedDb(ALICE).doc(`users/${ALICE}/conta/assinatura`).delete())
   })
 
   it('contador de uso só sobe de um em um', async () => {

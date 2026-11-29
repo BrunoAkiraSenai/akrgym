@@ -141,6 +141,7 @@ async function informarMedidas(page) {
   await form.getByLabel('Peso (kg)').fill('80')
   await form.getByLabel('Altura (cm)').fill('180')
   await form.getByRole('button', { name: 'Calcular' }).click()
+  await page.getByRole('checkbox', { name: /aceito os Termos/ }).check()
   return form
 }
 const configDe = page => page.waitForFunction(caminho => window.__labDocs.get(caminho)?.onboardingConcluido === true, `users/${UID}/config/data`, { timeout: 10000 })
@@ -158,6 +159,7 @@ test('cadastro: medidas primeiro, plano recomendado com porções ajustadas e pe
   assert.equal(config.metas.kcal, 2480)
   assert.ok(Math.abs(config.refeicoes.reduce((s, r) => s + r.kcal, 0) - 2480) <= 5)
   assert.equal('peso' in config, false)
+  assert.equal(config.aceite.versao, '2026-11-29')
   await page.waitForFunction(([prefixo, n]) => [...window.__labDocs.keys()].filter(k => k.startsWith(prefixo)).length === n + 1, [`users/${UID}/historico_corporal/`, pesosAntes], { timeout: 10000 })
   assert.deepEqual(erros, [])
   await contexto.close()
@@ -177,6 +179,9 @@ test('cadastro: começar do zero também usa as metas e não guarda o peso', asy
 
 test('cadastro: dá para pular as medidas', async () => {
   const { page, contexto, erros } = await abrirApp({ scene: 'novo' })
+  await page.getByRole('button', { name: 'Pular por agora' }).click()
+  await page.getByRole('alert').filter({ hasText: 'aceite' }).waitFor()
+  await page.getByRole('checkbox', { name: /aceito os Termos/ }).check()
   await page.getByRole('button', { name: 'Pular por agora' }).click()
   for (const nome of [/Plano Recomendado/, /Prefiro não informar/, /iniciante/i, /^Manter Saúde/]) await page.getByRole('button', { name: nome }).click()
   await page.getByRole('button', { name: 'Confirmar Plano' }).click()

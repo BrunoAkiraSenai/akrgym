@@ -67,7 +67,7 @@ export default function AssinarPro() {
             </div>
             <label className="calc-marcar">
               <input type="checkbox" checked={maior} onChange={e => setMaior(e.target.checked)} />
-              <span>Tenho 18 anos ou mais</span>
+              <span>Tenho 18 anos ou mais e aceito os <a className="link-termos" href="/termos" target="_blank" rel="noopener">Termos</a> e a <a className="link-termos" href="/privacidade" target="_blank" rel="noopener">Privacidade</a></span>
             </label>
             <button type="button" className="settings-action settings-action-primary" disabled={!maior || gerando} onClick={gerar}>
               {gerando ? <><Loader size={14} className="animate-spin" aria-hidden="true" /> Gerando Pix...</> : <><QrCode size={14} aria-hidden="true" /> {ehPro ? 'Renovar com Pix' : 'Assinar com Pix'}</>}
