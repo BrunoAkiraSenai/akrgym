@@ -14,7 +14,7 @@ const OBJETIVO_DO_PLANO = { perder: 'perder_peso', ganhar: 'ganhar_massa', mante
 
 // Data dos Termos e da Privacidade em vigor; mude junto com as páginas.
 const VERSAO_TERMOS = '2026-11-29'
-const aceiteAgora = () => ({ versao: VERSAO_TERMOS, em: new Date().toISOString() })
+const aceiteAgora = () => ({ versao: VERSAO_TERMOS, em: new Date().toISOString(), saude: true, transferenciaInternacional: true })
 
 const lerMetasDoSite = () => {
   try { return lerMetasCalculadas(localStorage.getItem(CHAVE_METAS_CALCULADAS)) } catch { return null }
@@ -129,6 +129,7 @@ export default function OnboardingWizard({ onComplete }) {
   const [sobre, setSobre] = useState(null)
   const [metasDoSite] = useState(lerMetasDoSite)
   const [aceito, setAceito] = useState(false)
+  const [aceitoExterior, setAceitoExterior] = useState(false)
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState(null)
   const [verificando, setVerificando] = useState(true)
@@ -268,7 +269,7 @@ export default function OnboardingWizard({ onComplete }) {
 
   const irParaOpcoes = (metas, dados) => {
     // Dados de saúde só com consentimento: nada segue sem o aceite.
-    if (!aceito) { setErro('Para continuar, marque a caixa de aceite no topo.'); window.scrollTo({ top: 0, behavior: 'smooth' }); return }
+    if (!aceito || !aceitoExterior) { setErro('Para continuar, marque as duas caixas de aceite no topo.'); window.scrollTo({ top: 0, behavior: 'smooth' }); return }
     setErro(null)
     setMetasProprias(metas)
     setSobre(dados)
@@ -292,7 +293,11 @@ export default function OnboardingWizard({ onComplete }) {
         {erro && <div className="bg-red-500/10 border border-red-500/20 rounded-2xl p-3 text-red-400 text-xs" role="alert">{erro}</div>}
         <label className="calc-marcar text-xs text-neutral-300">
           <input type="checkbox" checked={aceito} onChange={e => { setAceito(e.target.checked); setErro(null) }} />
-          <span>Tenho 18 anos ou mais, aceito os <a className="link-termos" href="/termos" target="_blank" rel="noopener">Termos de Uso</a> e a <a className="link-termos" href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a> e autorizo o uso dos meus dados de saúde para o app funcionar.</span>
+          <span>Tenho 18 anos ou mais, aceito os <a className="link-termos" href="/termos" target="_blank" rel="noopener">Termos de Uso</a> e a <a className="link-termos" href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a> e autorizo o uso dos meus dados de saúde, inclusive o envio do texto das refeições à IA, para o app funcionar.</span>
+        </label>
+        <label className="calc-marcar text-xs text-neutral-300">
+          <input type="checkbox" checked={aceitoExterior} onChange={e => { setAceitoExterior(e.target.checked); setErro(null) }} />
+          <span>Concordo que meus dados sejam guardados e processados em servidores fora do Brasil (Google, Cloudflare e Mercado Pago).</span>
         </label>
         {metasDoSite && (
           <button type="button" onClick={() => irParaOpcoes(metasDoSite, null)} className="btn-secondary calc-botao">Usar as {metasDoSite.kcal} kcal que calculei no site</button>

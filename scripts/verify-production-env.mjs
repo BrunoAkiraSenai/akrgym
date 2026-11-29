@@ -1,8 +1,10 @@
 import { existsSync, readFileSync } from 'node:fs'
 
-// Termos e Privacidade não podem ir ao ar sem os dados de quem vende.
-const semDados = ['public/termos.html', 'public/privacidade.html'].filter(f => existsSync(f) && readFileSync(f, 'utf8').includes('[PREENCHER'))
-if (semDados.length) throw new Error(`Preencha os campos [PREENCHER] antes de publicar: ${semDados.join(', ')}`)
+// Termos e Privacidade não podem ir ao ar sem os dados de quem vende (Decreto 7.962, art. 2º).
+const vendedor = existsSync('vendedor.local.json') ? JSON.parse(readFileSync('vendedor.local.json', 'utf8')) : null
+if (!/^\d{3}\.\d{3}\.\d{3}-\d{2}$/.test(vendedor?.cpf || '') || String(vendedor?.endereco || '').length <= 10 || /\[/.test(vendedor?.endereco || '')) {
+  throw new Error('Complete o CPF e o endereço (com número e CEP) em vendedor.local.json antes de publicar.')
+}
 
 // Vite loads .env files itself; this check only protects CI/deploy from a
 // production bundle that silently omits the App Check site key.
