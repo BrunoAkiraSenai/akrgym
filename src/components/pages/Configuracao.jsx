@@ -6,7 +6,7 @@ import { ArrowDown, ArrowUp, Plus, AlertTriangle, Loader, ChevronDown, X, Trash,
 import { useUser } from '../../context/UserContext'
 import { calcularMacrosIA } from '../../utils/gemini'
 import { THEMES, useTheme } from '../../utils/themes'
-import { buildUserDataExport, formatExportFilename } from '../../utils/exportData'
+import { baixarDados } from '../../utils/contaStore'
 import { LIMITE_NOTA, comNomesGravaveis, prepararConfigParaSalvar } from '../../utils/configValidation'
 import ContaPlano, { ExcluirConta } from '../conta/ContaPlano'
 import { focusTabWithArrowKey } from '../../utils/rovingTabs'
@@ -606,27 +606,7 @@ export default function Configuracao({ abaInicial }) {
     setExportando(true)
     setErro(null)
     try {
-      const [configSnap, treinosSnap, dietaSnap, medidasSnap] = await Promise.all([
-        getDoc(CONFIG_REF(user.uid)),
-        getDocs(collection(db, 'users', user.uid, 'historico_treinos')),
-        getDocs(collection(db, 'users', user.uid, 'diario_dieta')),
-        getDocs(collection(db, 'users', user.uid, 'historico_corporal')),
-      ])
-      const dados = buildUserDataExport({
-        config: configSnap.exists() ? configSnap.data() : config,
-        treinos: treinosSnap.docs.map(snapshot => ({ id: snapshot.id, ...snapshot.data() })),
-        diarioDieta: dietaSnap.docs.map(snapshot => ({ id: snapshot.id, ...snapshot.data() })),
-        medidas: medidasSnap.docs.map(snapshot => ({ id: snapshot.id, ...snapshot.data() })),
-      })
-      const blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json;charset=utf-8' })
-      const url = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = formatExportFilename()
-      document.body.appendChild(link)
-      link.click()
-      link.remove()
-      setTimeout(() => URL.revokeObjectURL(url), 0)
+      await baixarDados(user.uid, config)
       mostrarSucesso('Seus dados foram exportados em JSON.')
     } catch (err) {
       setErro(`Não foi possível exportar os dados: ${err.message}`)

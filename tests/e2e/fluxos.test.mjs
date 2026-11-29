@@ -142,6 +142,7 @@ async function informarMedidas(page) {
   await form.getByLabel('Altura (cm)').fill('180')
   await form.getByRole('button', { name: 'Calcular' }).click()
   await page.getByRole('checkbox', { name: /aceito os Termos/ }).check()
+  await page.getByRole('checkbox', { name: /fora do Brasil/ }).check()
   return form
 }
 const configDe = page => page.waitForFunction(caminho => window.__labDocs.get(caminho)?.onboardingConcluido === true, `users/${UID}/config/data`, { timeout: 10000 })
@@ -182,11 +183,33 @@ test('cadastro: dá para pular as medidas', async () => {
   await page.getByRole('button', { name: 'Pular por agora' }).click()
   await page.getByRole('alert').filter({ hasText: 'aceite' }).waitFor()
   await page.getByRole('checkbox', { name: /aceito os Termos/ }).check()
+  await page.getByRole('checkbox', { name: /fora do Brasil/ }).check()
   await page.getByRole('button', { name: 'Pular por agora' }).click()
   for (const nome of [/Plano Recomendado/, /Prefiro não informar/, /iniciante/i, /^Manter Saúde/]) await page.getByRole('button', { name: nome }).click()
   await page.getByRole('button', { name: 'Confirmar Plano' }).click()
   await configDe(page)
   assert.equal((await lerDoc(page, `users/${UID}/config/data`)).metas.kcal, 2000)
+  assert.deepEqual(erros, [])
+  await contexto.close()
+})
+
+test('sem assinatura: só a tela de assinar, com baixar e excluir dados', async () => {
+  const { page, contexto, erros } = await abrirApp({ scene: 'sem-acesso' })
+  await page.getByRole('heading', { name: 'Seu acesso terminou' }).waitFor({ timeout: 15000 })
+  assert.equal(await page.locator('nav.aether-nav').count(), 0)
+  await page.getByRole('button', { name: 'Baixar meus dados' }).waitFor()
+  await page.getByRole('button', { name: 'Excluir conta' }).waitFor()
+  await page.getByText('R$ 15,00 por 30 dias, pago por Pix').waitFor()
+  assert.deepEqual(erros, [])
+  await contexto.close()
+})
+
+test('conta nova recebe o teste grátis antes do cadastro', async () => {
+  const { page, contexto, erros } = await abrirApp({ scene: 'novo' })
+  await page.getByRole('checkbox', { name: /aceito os Termos/ }).waitFor({ timeout: 15000 })
+  const assinatura = await lerDoc(page, `users/${UID}/conta/assinatura`)
+  assert.equal(assinatura.plano, 'teste')
+  assert.ok(new Date(assinatura.expiraEm) > new Date(Date.now() + 2.9 * 864e5))
   assert.deepEqual(erros, [])
   await contexto.close()
 })

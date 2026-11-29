@@ -193,11 +193,18 @@ export function limiteIADia(env, pro = false) {
   return pro ? LIMITE_IA_DIA_PRO_PADRAO : LIMITE_IA_DIA_PADRAO
 }
 
-// O Worker de pagamentos grava plano:{uid} no mesmo KV quando o Pro é pago.
-export async function temPlanoPro(kv, uid, agora = new Date()) {
-  if (!kv) return false
+// O Worker de pagamentos grava plano:{uid} no mesmo KV (teste grátis ou Pro).
+// Devolve 'pro', 'teste' ou null (sem acesso). expiraEm null = sem data para acabar.
+export async function acessoIA(kv, uid, agora = new Date()) {
+  if (!kv) return null
   const plano = await kv.get(`plano:${uid}`, 'json').catch(() => null)
-  return plano?.plano === 'pro' && new Date(plano.expiraEm) > agora
+  if (!['pro', 'teste'].includes(plano?.plano)) return null
+  if (plano.expiraEm && new Date(plano.expiraEm) <= agora) return null
+  return plano.plano
+}
+
+export async function temPlanoPro(kv, uid, agora = new Date()) {
+  return (await acessoIA(kv, uid, agora)) === 'pro'
 }
 
 export function diaBrasilia(agora = new Date()) {
@@ -400,7 +407,12 @@ export default {
     const rateError = rateLimit(authPayload.sub)
     if (rateError) return json({ _erro: rateError }, 429, origin)
     try {
-      const limite = limiteIADia(env, await temPlanoPro(env.USO_IA, authPayload.sub))
+      const acesso = await acessoIA(env.USO_IA, authPayload.sub)
+      // EXIGIR_ASSINATURA=true: sem teste ou Pro ativo, a IA não é usada.
+      if (!acesso && env.EXIGIR_ASSINATURA === 'true') {
+        return json({ _erro: 'Assine o AkrGym para usar a análise por IA.', _motivo: 'assinatura' }, 402, origin)
+      }
+      const limite = limiteIADia(env, acesso === 'pro')
       let usados = null
       try {
         usados = await usoDiarioIA(env.USO_IA, authPayload.sub)

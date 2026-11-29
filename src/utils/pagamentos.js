@@ -18,22 +18,30 @@ function urlPagamentos() {
   return configurada || (import.meta.env.DEV ? URL_TESTE : URL_PRODUCAO)
 }
 
-/** Pede o Pix do período. Devolve { qrCode, qrCodeBase64, link, expiraEm } ou { _erro }. */
-export async function gerarPix(periodo) {
+async function chamar(caminho, corpo) {
   const usuario = auth.currentUser
-  if (!usuario || usuario.isAnonymous) return { _erro: 'Crie uma conta para assinar.' }
+  if (!usuario || usuario.isAnonymous) return { _erro: 'Crie uma conta para continuar.' }
   if (!appCheck) return { _erro: 'A proteção do app ainda não está configurada neste ambiente.' }
   try {
     const [idToken, appCheckToken] = await Promise.all([usuario.getIdToken(), getToken(appCheck, false)])
-    const resposta = await fetch(`${urlPagamentos()}/cobrancas`, {
+    const resposta = await fetch(`${urlPagamentos()}${caminho}`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${idToken}`, 'X-Firebase-AppCheck': appCheckToken.token },
-      body: JSON.stringify({ periodo, maiorDeIdade: true }),
+      body: JSON.stringify(corpo),
     })
-    const corpo = await resposta.json().catch(() => ({}))
-    if (!resposta.ok || !corpo.qrCode) return { _erro: corpo._erro || 'Não foi possível gerar o Pix agora.' }
-    return corpo
+    const dados = await resposta.json().catch(() => ({}))
+    return resposta.ok ? dados : { _erro: dados._erro || 'Não foi possível concluir agora. Tente de novo.' }
   } catch {
-    return { _erro: 'Sem conexão com o pagamento. Verifique a internet e tente de novo.' }
+    return { _erro: 'Sem conexão. Verifique a internet e tente de novo.' }
   }
+}
+
+/** Começa o teste grátis de uma conta nova (o servidor só dá uma vez por conta). */
+export const iniciarTeste = () => chamar('/teste', {})
+
+/** Pede o Pix do período. Devolve { qrCode, qrCodeBase64, link, expiraEm } ou { _erro }. */
+export async function gerarPix(periodo) {
+  const resposta = await chamar('/cobrancas', { periodo, maiorDeIdade: true })
+  if (!resposta._erro && !resposta.qrCode) return { _erro: 'Não foi possível gerar o Pix agora.' }
+  return resposta
 }

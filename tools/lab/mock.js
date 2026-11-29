@@ -27,6 +27,10 @@ docs.set(`users/${UID}/config/data`, scene === 'novo'
   ? { onboardingConcluido: true, metas: clone(METAS_DIARIAS), refeicoes: [], treinos: {} }
   : { onboardingConcluido: true, metas: clone(METAS_DIARIAS), refeicoes: clone(REFEICOES), treinos })
 
+// Acesso: cena 'novo' começa sem assinatura (o app pede o teste); 'sem-acesso' tem o teste vencido.
+if (scene === 'sem-acesso') docs.set(`users/${UID}/conta/assinatura`, { plano: 'teste', status: 'ativa', expiraEm: diasAtras(1), pedidos: [] })
+else if (scene !== 'novo') docs.set(`users/${UID}/conta/assinatura`, { plano: 'pro', status: 'ativa', expiraEm: new Date(Date.now() + 20 * 864e5), pedidos: [] })
+
 if (scene !== 'vazio' && scene !== 'novo') {
   // Diário: 45 dias com mistura de dias no plano, fora e sem registro.
   for (let i = 0; i < 45; i++) {
@@ -143,3 +147,11 @@ export async function calcularMacrosIA(texto) {
   ]
   return { nome: texto, kcal: 660, proteinas: 32, carboidratos: 73, gorduras: 25, fibras: 4, itens }
 }
+// Servidor de pagamentos falso: o teste grátis grava a assinatura como o Worker faria.
+export async function iniciarTeste() {
+  await delay(300)
+  const caminho = `users/${UID}/conta/assinatura`
+  if (!docs.has(caminho)) await setDoc({ path: caminho }, { plano: 'teste', status: 'ativa', expiraEm: new Date(Date.now() + 3 * 864e5), pedidos: [] })
+  return { ok: true }
+}
+export async function gerarPix() { await delay(300); return { _erro: 'Pix indisponível no laboratório.' } }

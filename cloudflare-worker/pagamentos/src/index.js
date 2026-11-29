@@ -5,7 +5,7 @@
 // MP_WEBHOOK_SECRET e FIREBASE_SERVICE_ACCOUNT.
 import { contaAnonima, getOrigin, verificarPedido } from '../../comum/firebase.js'
 import { gravarDocumento, lerDocumento } from '../../comum/firestore.js'
-import { PERIODOS, aplicarEstorno, aplicarPagamento, criarReferencia, lerReferencia } from './assinatura.js'
+import { PERIODOS, acessoParaKv, aplicarEstorno, aplicarPagamento, criarReferencia, lerReferencia, novoTeste } from './assinatura.js'
 import { consultarPedido, criarPix, situacaoDoPedido, webhookAutentico } from './mercadoPago.js'
 
 const COBRANCAS_POR_HORA = 10
@@ -76,6 +76,29 @@ async function criarCobranca(request, env, origin) {
   }
 }
 
+// Cópia do acesso no KV para o Worker da IA (sem ela, a IA recusa).
+async function guardarAcesso(env, uid, assinatura) {
+  const acesso = acessoParaKv(assinatura)
+  if (!acesso) return env.USO_IA.delete(`plano:${uid}`)
+  const opcoes = acesso.expiraEm ? { expiration: Math.floor(new Date(acesso.expiraEm).getTime() / 1000) } : {}
+  return env.USO_IA.put(`plano:${uid}`, JSON.stringify(acesso), opcoes)
+}
+
+// ===== Teste grátis =====
+async function comecarTeste(request, env, origin) {
+  let token
+  try { token = await verificarPedido(request, env) } catch (erro) { return json({ _erro: erro.message }, erro.status || 401, origin) }
+  if (contaAnonima(token)) return json({ _erro: 'Crie uma conta para começar.', _motivo: 'conta' }, 403, origin)
+  const uid = token.sub
+  const caminho = `users/${uid}/conta/assinatura`
+  // Só cria se a conta nunca teve assinatura: um teste por conta.
+  const criada = await gravarDocumento(env, caminho, novoTeste(), null)
+  const atual = criada ? null : (await lerDocumento(env, caminho))?.dados
+  const assinatura = atual || novoTeste()
+  if (criada) await guardarAcesso(env, uid, assinatura)
+  return json({ ok: true, novo: criada, plano: assinatura.plano, expiraEm: assinatura.expiraEm }, 200, origin)
+}
+
 // ===== Aviso do Mercado Pago =====
 async function atualizarAssinatura(env, uid, mudar) {
   const caminho = `users/${uid}/conta/assinatura`
@@ -121,13 +144,7 @@ async function receberWebhook(request, env) {
     assinatura = await atualizarAssinatura(env, uid, atual => aplicarEstorno(atual, pedido.id))
   }
   await env.USO_IA.delete(`pix:${uid}:${periodo}`).catch(() => {})
-  // Cópia curta para o Worker da IA saber o plano sem ler o Firestore.
-  const expira = assinatura?.status === 'ativa' ? new Date(assinatura.expiraEm) : null
-  if (expira && expira > new Date()) {
-    await env.USO_IA.put(`plano:${uid}`, JSON.stringify({ plano: 'pro', expiraEm: expira.toISOString() }), { expiration: Math.floor(expira.getTime() / 1000) })
-  } else {
-    await env.USO_IA.delete(`plano:${uid}`)
-  }
+  await guardarAcesso(env, uid, assinatura)
   return json({ ok: true }, 200)
 }
 
@@ -136,11 +153,11 @@ export default {
     const { pathname } = new URL(request.url)
     try {
       if (pathname === '/webhook' && request.method === 'POST') return await receberWebhook(request, env)
-      if (pathname === '/cobrancas') {
+      if (pathname === '/cobrancas' || pathname === '/teste') {
         const origin = getOrigin(request, env)
         if (request.method === 'OPTIONS') return new Response(null, { status: origin ? 204 : 403, headers: cors(origin) })
         if (!origin || request.method !== 'POST') return json({ _erro: 'Requisição não permitida.' }, origin ? 405 : 403, origin)
-        return await criarCobranca(request, env, origin)
+        return pathname === '/teste' ? await comecarTeste(request, env, origin) : await criarCobranca(request, env, origin)
       }
       return json({ _erro: 'Não encontrado.' }, 404)
     } catch (erro) {

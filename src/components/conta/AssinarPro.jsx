@@ -8,7 +8,7 @@ const dataCurta = data => data.toLocaleDateString('pt-BR', { day: '2-digit', mon
 // Assinatura do Pro por Pix. O app nunca libera o plano sozinho: ele aparece
 // quando o servidor confirma o pagamento e grava a assinatura.
 export default function AssinarPro() {
-  const { plano, expiraEm } = useContaAtual()
+  const { plano, expiraEm, ultimoPagamento } = useContaAtual()
   const [periodo, setPeriodo] = useState('mensal')
   const [maior, setMaior] = useState(false)
   const [pix, setPix] = useState(null)
@@ -43,13 +43,21 @@ export default function AssinarPro() {
     catch { setErro('Não foi possível copiar. Selecione o código abaixo e copie.') }
   }
 
-  const ehPro = plano.id === 'pro' && expiraEm
+  const ehPro = plano.id === 'pro'
+  const selecionado = PERIODOS_PRO.find(p => p.id === periodo)
+  // Arrependimento (CDC art. 49): 7 dias do último pagamento.
+  const [aberturaEm] = useState(() => Date.now())
+  const podeReembolso = ultimoPagamento?.pagoEm && aberturaEm - ultimoPagamento.pagoEm.getTime() < 7 * 864e5
+  const pedidoReembolso = podeReembolso && `mailto:akirafurumori@gmail.com?subject=${encodeURIComponent(`Reembolso AkrGym ${ultimoPagamento.id}`)}&body=${encodeURIComponent(`Quero desistir da compra ${ultimoPagamento.id}` + `, feita em ${dataCurta(ultimoPagamento.pagoEm)}, e receber o valor de volta.`)}`
   return (
     <section className="settings-plan card-premium pro-card" aria-labelledby="pro-heading">
       <div className="min-w-0 flex-1">
-        <h2 id="pro-heading" className="text-sm font-semibold text-white">{ehPro ? 'Você é Pro' : 'AkrGym Pro'}</h2>
+        <h2 id="pro-heading" className="text-sm font-semibold text-white">{ehPro ? 'Você é Pro' : plano.id === 'teste' ? 'Teste grátis' : 'AkrGym Pro'}</h2>
         <p className="mt-1 text-xs leading-relaxed text-neutral-500">
-          {ehPro ? `Válido até ${dataCurta(expiraEm)}. Renovar agora soma ao tempo que falta.` : 'Até 30 análises de IA por dia. Pagamento por Pix, sem renovação automática.'}
+          {ehPro && expiraEm ? `Válido até ${dataCurta(expiraEm)}. Renovar agora soma ao tempo que falta.`
+            : ehPro ? 'Acesso liberado sem data para acabar.'
+            : plano.id === 'teste' && expiraEm ? `Seu teste vai até ${dataCurta(expiraEm)}. Assine antes para não perder o acesso: o tempo do teste soma ao Pro.`
+            : 'Treino, dieta, evolução, amigos e até 30 análises de IA por dia.'}
         </p>
         {confirmado && <p className="pro-ok" role="status"><Check size={14} aria-hidden="true" /> Pagamento confirmado. Obrigado!</p>}
 
@@ -65,6 +73,7 @@ export default function AssinarPro() {
                 </label>
               ))}
             </div>
+            <p className="pro-resumo">{selecionado.preco} por {selecionado.duracao}, pago por Pix. Sem renovação automática. Você pode desistir em até 7 dias e receber o valor de volta.</p>
             <label className="calc-marcar">
               <input type="checkbox" checked={maior} onChange={e => setMaior(e.target.checked)} />
               <span>Tenho 18 anos ou mais e aceito os <a className="link-termos" href="/termos" target="_blank" rel="noopener">Termos</a> e a <a className="link-termos" href="/privacidade" target="_blank" rel="noopener">Privacidade</a></span>
@@ -87,6 +96,7 @@ export default function AssinarPro() {
           </div>
         )}
         {erro && <p className="settings-delete-erro" role="alert">{erro}</p>}
+        {pedidoReembolso && !pix && <a className="settings-action settings-action-muted mt-2" href={pedidoReembolso}>Pedir reembolso</a>}
       </div>
     </section>
   )

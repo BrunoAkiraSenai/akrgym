@@ -2055,3 +2055,10 @@ button.home-next:focus-visible { outline: 2px solid var(--brand-bright); outline
 .pro-espera, .pro-ok { display: flex; align-items: center; gap: 0.4rem; color: var(--text-secondary); font-size: 0.75rem; }
 .pro-ok { color: var(--text-primary); margin-top: 0.5rem; }
 .link-termos { color: var(--text-primary); text-decoration: underline; text-underline-offset: 2px; }
+.pro-resumo { margin: 0.4rem 0; color: var(--text-secondary); font-size: 0.72rem; line-height: 1.5; }
+.sem-acesso { display: flex; flex-direction: column; gap: 0.75rem; max-width: 28rem; margin: 0 auto; padding: 2rem 1rem 3rem; }
+.sem-acesso header p { color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.4rem; }
+.sem-acesso-links { text-align: center; font-size: 0.75rem; color: var(--text-secondary); }
+.sem-acesso-links a { color: var(--text-primary); text-decoration: underline; }
+.sem-acesso-aviso { margin: 1rem auto 0; max-width: 28rem; padding: 0.75rem 1rem; border-left: 3px solid #f87171; color: var(--text-primary); font-size: 0.8rem; }
+.sem-acesso-aviso button { text-decoration: underline; margin-left: 0.25rem; }

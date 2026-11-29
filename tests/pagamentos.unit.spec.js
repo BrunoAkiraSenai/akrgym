@@ -1,11 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { PERIODOS, aplicarEstorno, aplicarPagamento, criarReferencia, lerReferencia } from '../cloudflare-worker/pagamentos/src/assinatura.js'
+import { PERIODOS, acessoParaKv, aplicarEstorno, aplicarPagamento, criarReferencia, lerReferencia, novoTeste } from '../cloudflare-worker/pagamentos/src/assinatura.js'
 import { corpoPedidoPix, situacaoDoPedido, webhookAutentico } from '../cloudflare-worker/pagamentos/src/mercadoPago.js'
 import { deFirestore, paraFirestore } from '../cloudflare-worker/comum/firestore.js'
 import worker from '../cloudflare-worker/pagamentos/src/index.js'
-import { limiteIADia, temPlanoPro } from '../cloudflare-worker/analisar-refeicao/src/index.js'
+import { acessoIA, limiteIADia, temPlanoPro } from '../cloudflare-worker/analisar-refeicao/src/index.js'
 
 const DIA = 864e5
 const agora = new Date('2026-12-01T12:00:00Z')
@@ -154,4 +154,24 @@ test('Pix guardado só volta se o pedido ainda espera pagamento', () => {
   const worker = readFileSync(new URL('../cloudflare-worker/pagamentos/src/index.js', import.meta.url), 'utf8')
   assert.match(worker, /guardado && await aindaPendente\(env, guardado\.id\)/)
   assert.match(worker, /pedido\?\.status === 'action_required'/)
+})
+
+test('teste grátis de 3 dias; pagar durante o teste soma o que falta dele', () => {
+  const teste = novoTeste(agora)
+  assert.equal(teste.plano, 'teste')
+  assert.equal(teste.expiraEm.getTime(), agora.getTime() + 3 * DIA)
+  const pro = aplicarPagamento(teste, { id: 'ORD1', periodo: 'mensal', valor: '15.00' }, new Date(agora.getTime() + DIA))
+  assert.equal(pro.plano, 'pro')
+  assert.equal(pro.expiraEm.getTime(), agora.getTime() + 33 * DIA)
+})
+
+test('cópia no KV: teste e Pro no prazo valem; Pro sem data não vence; resto não tem acesso', async () => {
+  assert.deepEqual(acessoParaKv(novoTeste(agora), agora), { plano: 'teste', expiraEm: new Date(agora.getTime() + 3 * DIA).toISOString() })
+  assert.deepEqual(acessoParaKv({ plano: 'pro', status: 'ativa' }, agora), { plano: 'pro', expiraEm: null })
+  assert.equal(acessoParaKv({ plano: 'pro', status: 'ativa', expiraEm: new Date(agora.getTime() - 1) }, agora), null)
+  assert.equal(acessoParaKv({ plano: 'pro', status: 'expirada' }, agora), null)
+  const kv = valor => ({ get: async () => valor })
+  assert.equal(await acessoIA(kv({ plano: 'teste', expiraEm: '2027-01-01T00:00:00Z' }), 'u', agora), 'teste')
+  assert.equal(await acessoIA(kv({ plano: 'pro', expiraEm: null }), 'u', agora), 'pro')
+  assert.equal(await acessoIA(kv({ plano: 'gratis' }), 'u', agora), null)
 })

@@ -7,6 +7,24 @@ export const PERIODOS = {
   anual: { valor: '119.90', dias: 365, nome: 'AkrGym Pro, 12 meses' },
 }
 const DIA_MS = 24 * 60 * 60 * 1000
+const paraData = valor => {
+  const data = valor instanceof Date ? valor : new Date(valor)
+  return Number.isNaN(data.getTime()) ? null : data
+}
+export const DIAS_TESTE = 3
+
+/** Teste grátis de conta nova. Só vale como primeira assinatura da conta. */
+export function novoTeste(agora = new Date(), dias = DIAS_TESTE) {
+  return { plano: 'teste', status: 'ativa', expiraEm: new Date(agora.getTime() + dias * DIA_MS), atualizadoEm: agora, pedidos: [] }
+}
+
+/** Cópia curta para o KV, lida pelo Worker da IA: null quando não há acesso. */
+export function acessoParaKv(assinatura, agora = new Date()) {
+  if (assinatura?.status !== 'ativa' || !['teste', 'pro'].includes(assinatura.plano)) return null
+  const expira = assinatura.expiraEm ? paraData(assinatura.expiraEm) : null
+  if (expira && expira <= agora) return null
+  return { plano: assinatura.plano, expiraEm: expira ? expira.toISOString() : null }
+}
 const PEDIDOS_GUARDADOS = 24
 
 // Referência gravada no pedido do Mercado Pago: identifica pessoa e período sem
@@ -21,10 +39,6 @@ export function lerReferencia(referencia) {
   return partes ? { periodo: partes[1], uid: partes[2] } : null
 }
 
-const paraData = valor => {
-  const data = valor instanceof Date ? valor : new Date(valor)
-  return Number.isNaN(data.getTime()) ? null : data
-}
 
 /**
  * Assinatura depois de um pagamento aprovado. O tempo comprado soma ao que
