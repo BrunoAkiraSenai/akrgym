@@ -375,6 +375,8 @@ export async function callGemini(text, apiKey, { fetcher = fetch, aguardar = esp
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS)
   let ultimoErro
+  // A falta de cota do principal explica melhor o que houve do que o erro do reserva.
+  let semCota
   try {
     for (const [i, modelo] of modelos.entries()) {
       if (i > 0) {
@@ -392,10 +394,15 @@ export async function callGemini(text, apiKey, { fetcher = fetch, aguardar = esp
       } catch (error) {
         if (error?.name === 'AbortError') throw error
         ultimoErro = error
+        if (error?.status === 429) {
+          // Cota do reserva esgotada não significa que a do principal acabou.
+          if (modelo === modelos[0]) semCota ??= error
+          else error.doDia = false
+        }
         console.warn('analisarRefeicao tentativa falhou:', modelo, String(error?.message || error).slice(0, 80))
       }
     }
-    throw ultimoErro
+    throw semCota || ultimoErro
   } finally {
     clearTimeout(timeout)
   }
@@ -452,7 +459,11 @@ async function chamarModelo(modelo, text, apiKey, signal, fetcher) {
     // Falha de rede entre o Worker e o Google: vale tentar de novo.
     throw Object.assign(new Error('Gemini rede'), { rede: true })
   }
-  if (!response.ok) throw Object.assign(new Error(`Gemini HTTP ${response.status}`), { status: response.status })
+  if (!response.ok) {
+    // No 429, o corpo diz se acabou a cota do dia ou só a do minuto.
+    const detalhe = response.status === 429 ? await response.text?.().catch(() => '') : ''
+    throw Object.assign(new Error(`Gemini HTTP ${response.status}`), { status: response.status, doDia: /PerDay/i.test(detalhe || '') })
+  }
   return textoDaResposta(await response.json())
 }
 
@@ -529,7 +540,9 @@ export default {
         : String(error?.message || 'upstream').slice(0, 160)
       console.warn('analisarRefeicao erro:', detalheErro)
       if (error?.status === 429) {
-        return json({ _erro: 'Limite da API de IA atingido. Aguarde a renovação da cota e tente novamente.' }, 429, origin)
+        return error.doDia
+          ? json({ _erro: 'As análises de IA de hoje se esgotaram para todo mundo. Tente amanhã.', _motivo: 'cota' }, 429, origin)
+          : json({ _erro: 'Muita gente usando a IA agora. Tente de novo em 1 minuto.', _motivo: 'pico' }, 429, origin)
       }
       return json({ _erro: FALLBACK_ERROR }, error?.name === 'AbortError' ? 504 : 502, origin)
     } finally {
