@@ -2040,3 +2040,17 @@ button.home-next:focus-visible { outline: 2px solid var(--brand-bright); outline
 .calc-resultado small { color: var(--text-secondary); font-size: 0.72rem; line-height: 1.5; }
 .calc-marcar { display: flex; min-height: 2.75rem; align-items: center; gap: 0.6rem; cursor: pointer; }
 .calc-marcar input { width: 1.15rem; height: 1.15rem; flex: none; accent-color: rgb(var(--brand-rgb)); }
+
+/* ===== Assinatura Pro ===== */
+.pro-card { flex-direction: column; }
+.pro-opcoes { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin: 0.75rem 0 0.25rem; }
+.pro-opcao { position: relative; display: flex; flex-direction: column; gap: 0.1rem; border: 1px solid var(--border-subtle); border-radius: 0.8rem; padding: 0.7rem; cursor: pointer; color: var(--text-secondary); font-size: 0.72rem; }
+.pro-opcao input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.pro-opcao strong { color: var(--text-primary); font-size: 1rem; }
+.pro-opcao.is-ativa { border-color: rgba(var(--brand-rgb), 0.6); background: rgba(var(--brand-rgb), 0.08); }
+.pro-opcao:focus-within { outline: 2px solid rgb(var(--brand-rgb)); outline-offset: 2px; }
+.pro-pix { display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; margin-top: 0.75rem; }
+.pro-pix img { border-radius: 0.6rem; background: #fff; padding: 0.4rem; }
+.pro-codigo { width: 100%; border: 1px solid var(--border-subtle); border-radius: 0.6rem; padding: 0.5rem; background: var(--bg-deep); color: var(--text-secondary); font-size: 0.7rem; word-break: break-all; resize: none; }
+.pro-espera, .pro-ok { display: flex; align-items: center; gap: 0.4rem; color: var(--text-secondary); font-size: 0.75rem; }
+.pro-ok { color: var(--text-primary); margin-top: 0.5rem; }

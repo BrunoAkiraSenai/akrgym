@@ -8,7 +8,7 @@ import {
   collection, deleteDoc, doc, getDocs, increment, onSnapshot, serverTimestamp, setDoc, writeBatch,
 } from 'firebase/firestore'
 import { db } from '../firebase'
-import { PLANOS, PLANO_PADRAO, chavesDeUso, lerUso, planoEmVigor } from './planos.js'
+import { PLANOS, PLANO_PADRAO, chavesDeUso, lerUso, paraData, planoEmVigor } from './planos.js'
 import { carregarPerfil, desativarPerfil } from './socialStore.js'
 
 const assinaturaRef = uid => doc(db, 'users', uid, 'conta', 'assinatura')
@@ -16,13 +16,17 @@ const usoRef = (uid, mes) => doc(db, 'users', uid, 'uso_ia', mes)
 
 // Plano e uso do mês, ao vivo. Sem documento (ou sem permissão), vale o Grátis.
 export function useConta(uid) {
-  const [estado, setEstado] = useState({ uid: null, plano: PLANOS[PLANO_PADRAO], uso: { mes: 0, hoje: 0 } })
+  const [estado, setEstado] = useState({ uid: null, plano: PLANOS[PLANO_PADRAO], expiraEm: null, uso: { mes: 0, hoje: 0 } })
   useEffect(() => {
     if (!uid) return undefined
     const { mes } = chavesDeUso()
-    const paraPadrao = () => setEstado(atual => ({ ...atual, uid, plano: PLANOS[PLANO_PADRAO] }))
+    const paraPadrao = () => setEstado(atual => ({ ...atual, uid, plano: PLANOS[PLANO_PADRAO], expiraEm: null }))
     const pararAssinatura = onSnapshot(assinaturaRef(uid),
-      snap => setEstado(atual => ({ ...atual, uid, plano: planoEmVigor(snap.exists() ? snap.data() : null) })),
+      snap => {
+        const dados = snap.exists() ? snap.data() : null
+        const plano = planoEmVigor(dados)
+        setEstado(atual => ({ ...atual, uid, plano, expiraEm: plano.id === PLANO_PADRAO ? null : paraData(dados?.expiraEm) }))
+      },
       paraPadrao)
     const pararUso = onSnapshot(usoRef(uid, mes),
       snap => setEstado(atual => ({ ...atual, uid, uso: lerUso(snap.exists() ? snap.data() : null) })),
@@ -30,7 +34,7 @@ export function useConta(uid) {
     return () => { pararAssinatura(); pararUso() }
   }, [uid])
   // Dados de outro usuário (troca de conta) não valem até o novo carregar.
-  return estado.uid === uid ? estado : { uid, plano: PLANOS[PLANO_PADRAO], uso: { mes: 0, hoje: 0 } }
+  return estado.uid === uid ? estado : { uid, plano: PLANOS[PLANO_PADRAO], expiraEm: null, uso: { mes: 0, hoje: 0 } }
 }
 
 // Conta uma análise feita. Falhar aqui nunca atrapalha a análise.

@@ -12,6 +12,8 @@ export const auth = { currentUser: scene === 'login' ? null : { uid: UID, email:
 export const db = {}
 export const provider = {}
 export const appCheck = null
+// App Check falso: a tela de assinatura importa getToken.
+export const getToken = async () => ({ token: 'fixture' })
 
 const docs = new Map()
 const dia = d => { const v = new Date(d); v.setMinutes(v.getMinutes() - v.getTimezoneOffset()); return v.toISOString().slice(0, 10) }

@@ -17,16 +17,17 @@ export const PLANOS = {
   pro: {
     id: 'pro',
     nome: 'Pro',
-    descricao: 'Plano pago (ainda não disponível).',
+    descricao: 'Mais análises de IA por dia.',
     recursos: { ia: true, amigos: true, evolucaoAvancada: true },
-    limites: { iaPorDia: null, iaPorMes: null },
+    // Mesmo número do Worker (LIMITE_IA_DIA_PRO).
+    limites: { iaPorDia: 30, iaPorMes: null },
   },
 }
 
 // Recurso que exige conta de verdade (visitante anônimo não usa).
 const SO_COM_CONTA = new Set(['ia', 'amigos'])
 
-function paraData(valor) {
+export function paraData(valor) {
   if (!valor) return null
   if (valor instanceof Date) return valor
   if (typeof valor.toDate === 'function') return valor.toDate()

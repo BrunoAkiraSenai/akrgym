@@ -5,6 +5,8 @@ import { auth } from '../../firebase'
 import { useContaAtual } from '../../context/ContaContext'
 import { excluirConta } from '../../utils/contaStore'
 import { precisaEntrarDeNovo } from '../../utils/planos'
+import { pagamentosVisiveis } from '../../utils/pagamentos'
+import AssinarPro from './AssinarPro'
 
 const PALAVRA = 'EXCLUIR'
 
@@ -16,6 +18,7 @@ function textoLimite(limite) {
 export default function ContaPlano({ user }) {
   const { plano, uso, abrirLogin } = useContaAtual()
   return (
+    <>
     <section className="settings-plan card-premium" aria-labelledby="plano-heading">
       <div className="settings-account-avatar"><Sparkles size={18} /></div>
       <div className="min-w-0 flex-1">
@@ -29,6 +32,8 @@ export default function ContaPlano({ user }) {
         {user.isAnonymous && abrirLogin && <button type="button" onClick={abrirLogin} className="settings-action settings-action-primary mt-2">Criar conta ou entrar</button>}
       </div>
     </section>
+    {pagamentosVisiveis() && !user.isAnonymous && <AssinarPro />}
+    </>
   )
 }
 
