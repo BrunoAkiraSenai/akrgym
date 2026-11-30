@@ -45,10 +45,10 @@ test('mensagem diz quantas análises e quando renova', () => {
   assert.match(mensagemLimiteDiario(20), /meia-noite/)
 })
 
-test('o app bloqueia a 20ª análise do dia no plano grátis', () => {
-  assert.equal(PLANOS.gratis.limites.iaPorDia, 20)
-  assert.equal(podeUsar(PLANOS.gratis, 'ia', { usoHoje: 19, usoMes: 19 }).permitido, true)
-  assert.deepEqual(podeUsar(PLANOS.gratis, 'ia', { usoHoje: 20, usoMes: 20 }), { permitido: false, motivo: 'limite' })
+test('o app bloqueia a 20ª análise do dia no teste grátis', () => {
+  assert.equal(PLANOS.teste.limites.iaPorDia, 20)
+  assert.equal(podeUsar(PLANOS.teste, 'ia', { usoHoje: 19, usoMes: 19 }).permitido, true)
+  assert.deepEqual(podeUsar(PLANOS.teste, 'ia', { usoHoje: 20, usoMes: 20 }), { permitido: false, motivo: 'limite' })
 })
 
 test('Worker exporta o handler', () => {

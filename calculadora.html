@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Endereço oficial: akrgym.com. No endereço antigo, a página leva para o novo. -->
+    <script>if (/\.(web\.app|firebaseapp\.com)$/.test(location.hostname)) location.replace('https://akrgym.com' + location.pathname + location.search + location.hash)</script>
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Calculadora de calorias e macros | AkrGym</title>
+    <meta name="description" content="Calcule grátis suas calorias diárias, proteínas, carboidratos e gorduras para perder gordura, manter o peso ou ganhar massa." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://akrgym.com/calculadora" />
+    <link rel="alternate" hreflang="pt-BR" href="https://akrgym.com/calculadora" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content="AkrGym" />
+    <meta property="og:title" content="Calculadora de calorias e macros | AkrGym" />
+    <meta property="og:description" content="Calorias, proteínas, carboidratos e gorduras para o seu objetivo, sem cadastro." />
+    <meta property="og:url" content="https://akrgym.com/calculadora" />
+    <meta property="og:image" content="https://akrgym.com/pwa-512x512.png" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Calculadora de calorias e macros | AkrGym" />
+    <meta name="twitter:description" content="Calorias e macros para o seu objetivo, sem cadastro." />
+    <link rel="stylesheet" href="/seo.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          { "@type": "WebPage", "@id": "https://akrgym.com/calculadora#webpage", "url": "https://akrgym.com/calculadora", "name": "Calculadora de calorias e macros", "description": "Calcule calorias diárias, proteínas, carboidratos e gorduras.", "inLanguage": "pt-BR", "isPartOf": { "@id": "https://akrgym.com/#website" } },
+          { "@type": "BreadcrumbList", "itemListElement": [ { "@type": "ListItem", "position": 1, "name": "AkrGym", "item": "https://akrgym.com/" }, { "@type": "ListItem", "position": 2, "name": "Calculadora", "item": "https://akrgym.com/calculadora" } ] }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="seo-shell seo-header"><a class="seo-brand" href="/">AkrGym</a><nav class="seo-nav" aria-label="Conteúdo do AkrGym"><a href="/calculadora">Calculadora</a><a href="/treinos">Treinos</a><a href="/dieta">Dieta</a><a href="/progresso">Evolução</a><a href="/sobre">Sobre</a><a href="/ajuda">Ajuda</a><a href="/app">Abrir app</a></nav></header>
+    <main class="seo-shell seo-main">
+      <p class="seo-kicker">Ferramenta gratuita</p>
+      <h1>Calculadora de calorias e macros</h1>
+      <p class="seo-lead">Descubra quantas calorias, proteínas, carboidratos e gorduras comer por dia. O cálculo acontece no seu aparelho: nada do que você digita é enviado.</p>
+
+      <form id="calculadora" class="seo-form" novalidate>
+        <label>Sexo (para a fórmula)<select name="sexo"><option value="">Escolha</option><option value="mulher">Mulher</option><option value="homem">Homem</option></select></label>
+        <label>Idade<input name="idade" type="text" inputmode="numeric" autocomplete="off" /></label>
+        <label>Peso (kg)<input name="peso" type="text" inputmode="decimal" autocomplete="off" /></label>
+        <label>Altura (cm)<input name="altura" type="text" inputmode="decimal" autocomplete="off" /></label>
+        <label class="seo-form-wide">Atividade<select name="atividade"></select></label>
+        <label class="seo-form-wide">Objetivo<select name="objetivo"></select></label>
+        <button type="submit" class="seo-button seo-form-wide">Calcular</button>
+        <noscript><p class="seo-form-wide">Ative o JavaScript para usar a calculadora.</p></noscript>
+      </form>
+
+      <p id="erro" class="seo-form-error" role="alert" hidden></p>
+
+      <section id="resultado" class="seo-result" aria-live="polite" hidden>
+        <h2><span id="kcal"></span> kcal por dia</h2>
+        <dl>
+          <div><dt>Proteínas</dt><dd id="proteinas"></dd></div>
+          <div><dt>Carboidratos</dt><dd id="carboidratos"></dd></div>
+          <div><dt>Gorduras</dt><dd id="gorduras"></dd></div>
+          <div><dt>Fibras</dt><dd id="fibras"></dd></div>
+        </dl>
+        <p id="detalhe"></p>
+        <a id="usar" class="seo-button" href="/app">Usar no meu diário</a>
+      </section>
+
+      <section class="seo-section" aria-labelledby="como"><h2 id="como">Como o cálculo é feito</h2><ul class="seo-list"><li><strong>Gasto em repouso:</strong> fórmula de Mifflin-St Jeor (1990), com sexo, idade, peso e altura.</li><li><strong>Gasto do dia:</strong> o repouso multiplicado por um fator de atividade usual em calculadoras.</li><li><strong>Objetivo:</strong> 20% a menos para perder gordura, sem mudança para manter, 10% a mais para ganhar massa.</li><li><strong>Macros:</strong> proteína de 1,6 g por quilo (2,0 g ao perder gordura), gordura em 25% das calorias e o restante em carboidratos.</li></ul></section>
+
+      <section class="seo-section" aria-labelledby="duvidas"><h2 id="duvidas">Perguntas frequentes</h2><div class="seo-grid"><article class="seo-card"><h3>O resultado é exato?</h3><p>Não. É um ponto de partida. Acompanhe o peso por duas ou três semanas e ajuste.</p></article><article class="seo-card"><h3>Quanta proteína preciso?</h3><p>Para quem treina, as referências costumam ficar entre 1,4 e 2,0 g por quilo por dia (ISSN, 2017).</p></article><article class="seo-card"><h3>Qual atividade escolher?</h3><p>Na dúvida, escolha o nível menor. É comum superestimar quanto se gasta no treino.</p></article></div></section>
+
+      <section class="seo-section seo-note" aria-labelledby="aviso"><h2 id="aviso">Antes de seguir os números</h2><p>A calculadora é para adultos. Não use como orientação se você está grávida ou amamentando, tem doença renal, diabetes ou transtorno alimentar: procure um nutricionista ou médico.</p></section>
+    </main>
+    <footer class="seo-shell seo-footer"><span>AkrGym — treino, dieta e evolução em um só lugar.</span><nav aria-label="Links do rodapé"><a href="/app">Abrir aplicativo</a><a href="/dieta">Diário de dieta</a><a href="/treinos">Organizar treinos</a><a href="/sobre">Sobre o AkrGym</a><a href="/ajuda">Ajuda</a><a href="/termos">Termos</a><a href="/privacidade">Privacidade</a></nav></footer>
+    <script type="module" src="/src/calculadoraPagina.js"></script>
+  </body>
+</html>

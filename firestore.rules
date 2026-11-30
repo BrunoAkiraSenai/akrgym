@@ -19,12 +19,23 @@ service cloud.firestore {
       allow read, write: if false;
     }
 
+    // ACESSO: o app só grava registros de quem tem teste grátis ou Pro ativo.
+    // A assinatura é gravada só pelo servidor. Ler e apagar continuam livres
+    // para o dono (baixar ou excluir os dados não depende de pagar).
+    function acessoAtivo(userId) {
+      let caminho = /databases/$(database)/documents/users/$(userId)/conta/assinatura;
+      return exists(caminho)
+             && get(caminho).data.status == 'ativa'
+             && (!('expiraEm' in get(caminho).data) || get(caminho).data.expiraEm > request.time);
+    }
+
     // CONFIG: treino + refeicoes + metas são obrigatórios;
     // chaves extras são rejeitadas; tipos validados quando possível.
     match /users/{userId}/config/data {
       allow read: if request.auth != null && request.auth.uid == userId;
-      allow write: if request.auth != null
+      allow create, update: if request.auth != null
                    && request.auth.uid == userId
+                   && acessoAtivo(userId)
                    && request.resource.data.keys().hasAll(['metas', 'refeicoes', 'treinos'])
                    && request.resource.data.metas is map
                    && request.resource.data.refeicoes is list
@@ -37,7 +48,9 @@ service cloud.firestore {
     // consegue se dar um plano pago.
     match /users/{userId}/conta/assinatura {
       allow get: if request.auth != null && request.auth.uid == userId;
-      allow write: if false;
+      allow create, update: if false;
+      // Excluir a conta apaga a assinatura junto (LGPD). Apagar nunca dá plano a ninguém.
+      allow delete: if request.auth != null && request.auth.uid == userId;
     }
 
     // USO DA IA por mês (YYYY-MM): total e contagem por dia, só para cima.
@@ -53,7 +66,7 @@ service cloud.firestore {
       }
       allow get: if request.auth != null && request.auth.uid == userId;
       allow list: if request.auth != null && request.auth.uid == userId;
-      allow create, update: if request.auth != null && request.auth.uid == userId && usoValido();
+      allow create, update: if request.auth != null && request.auth.uid == userId && acessoAtivo(userId) && usoValido();
       allow delete: if request.auth != null && request.auth.uid == userId;
     }
 
@@ -65,6 +78,7 @@ service cloud.firestore {
       allow read: if request.auth != null && request.auth.uid == userId;
       allow create: if request.auth != null
                     && request.auth.uid == userId
+                    && acessoAtivo(userId)
                     && request.resource.data.keys().hasAll(['rotina_id', 'data', 'exercicios'])
                     && request.resource.data.rotina_id is string
                     && request.resource.data.rotina_id.size() > 0
@@ -85,6 +99,7 @@ service cloud.firestore {
       function isValidDietWrite() {
         return request.auth != null
                && request.auth.uid == userId
+               && acessoAtivo(userId)
                && request.resource.data.refeicoes is map
                && request.resource.data.data is string
                // O formato também restringe mês e dia aos intervalos possíveis.
@@ -117,6 +132,7 @@ service cloud.firestore {
       allow read: if request.auth != null && request.auth.uid == userId;
       allow create: if request.auth != null
                     && request.auth.uid == userId
+                    && acessoAtivo(userId)
                     && request.resource.data.keys().hasAll(['peso', 'data'])
                     && request.resource.data.peso is number
                     && request.resource.data.peso >= 0
@@ -124,6 +140,7 @@ service cloud.firestore {
                     && request.resource.data.data is timestamp;
       allow update: if request.auth != null
                     && request.auth.uid == userId
+                    && acessoAtivo(userId)
                     && request.resource.data.peso is number
                     && request.resource.data.peso >= 0
                     && request.resource.data.peso < 1000

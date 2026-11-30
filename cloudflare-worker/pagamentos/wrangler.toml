@@ -1,0 +1,42 @@
+name = "akrgym-pagamentos"
+main = "src/index.js"
+compatibility_date = "2026-09-04"
+
+[observability]
+enabled = true
+
+# Segredos, cadastrados com `npx wrangler secret put NOME` (nunca neste arquivo):
+#   MP_ACCESS_TOKEN           token de acesso do Mercado Pago (de teste ou de produção)
+#   MP_WEBHOOK_SECRET         assinatura secreta das notificações (painel do Mercado Pago)
+#   FIREBASE_SERVICE_ACCOUNT  JSON da conta de serviço do Firebase
+[vars]
+FIREBASE_PROJECT_ID = "akrgym"
+FIREBASE_PROJECT_NUMBER = "272661727889"
+FIREBASE_APP_ID = "1:272661727889:web:532c4b51c35afa28d64d30"
+ALLOWED_ORIGINS = "https://akrgym.com,https://www.akrgym.com"
+ALLOW_LOCAL_ORIGIN = "false"
+# Interruptor geral da venda. Só "true" quando Bruno mandar abrir.
+PAGAMENTOS_ATIVOS = "true"
+
+# Mesmo KV do Worker da IA: ele lê a chave plano:{uid} para dar o limite do Pro.
+[[kv_namespaces]]
+binding = "USO_IA"
+id = "eb6268e74a294c4499abf641802d009e"
+
+# Teste pelo localhost, com as credenciais de teste do Mercado Pago.
+[env.staging]
+name = "akrgym-pagamentos-staging"
+
+[env.staging.vars]
+FIREBASE_PROJECT_ID = "akrgym"
+FIREBASE_PROJECT_NUMBER = "272661727889"
+FIREBASE_APP_ID = "1:272661727889:web:532c4b51c35afa28d64d30"
+ALLOWED_ORIGINS = "http://localhost:5173,http://127.0.0.1:5173"
+ALLOW_LOCAL_ORIGIN = "true"
+PAGAMENTOS_ATIVOS = "true"
+# Só no teste: pagador fictício que o Mercado Pago aprova automaticamente.
+MP_PAGADOR_TESTE = "APRO"
+
+[[env.staging.kv_namespaces]]
+binding = "USO_IA"
+id = "2fa22a1b41974e58bcbe78d0c0122908"

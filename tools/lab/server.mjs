@@ -22,6 +22,7 @@ const server = await createServer({
       const path = id.replaceAll('\\', '/').split('?')[0]
       if (path.endsWith('/src/firebase.js')) return 'export { auth, db, provider, appCheck } from "/__lab__/mock.js"'
       if (path.endsWith('/src/utils/gemini.js')) return 'export { calcularMacrosIA } from "/__lab__/mock.js"'
+      if (path.endsWith('/src/utils/pagamentos.js')) return code.replace(/export (const iniciarTeste|async function gerarPix)[\s\S]*$/, '') + '\nexport { iniciarTeste, gerarPix } from "/__lab__/mock.js"'
     },
     transformIndexHtml(html) {
       // Bloqueia qualquer rede externa: só o próprio servidor local.

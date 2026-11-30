@@ -17,7 +17,7 @@
  *  - usuarioId (defesa em profundidade) é validado quando presente
  */
 
-import { describe, it, before, after } from 'node:test'
+import { describe, it, before, after, beforeEach } from 'node:test'
 import assert from 'node:assert/strict'
 import {
   initializeTestEnvironment,
@@ -55,7 +55,14 @@ function seedConfig(db, uid) {
   })
 }
 
-before(async () => { await env.clearFirestore() })
+// O app só grava registros de quem tem acesso ativo: os testes partem com acesso.
+const ASSINATURA = uid => `users/${uid}/conta/assinatura`
+async function darAcesso(uids = [ALICE, BOB], dados = { plano: 'pro', status: 'ativa' }) {
+  await env.withSecurityRulesDisabled(async contexto => {
+    for (const uid of uids) await contexto.firestore().doc(ASSINATURA(uid)).set(dados)
+  })
+}
+before(async () => { await env.clearFirestore(); await darAcesso() })
 after(async () => { await env.cleanup() })
 
 describe('AkrGym Firestore Rules', () => {
@@ -547,11 +554,15 @@ describe('AkrGym Firestore Rules — calendário do amigo', () => {
 
 describe('AkrGym Firestore Rules — plano e conta', () => {
   const uso = uid => authedDb(uid).doc(`users/${uid}/uso_ia/2026-10`)
+  // Os blocos anteriores limpam o banco, e um teste daqui apaga a assinatura.
+  beforeEach(async () => { await darAcesso() })
 
   it('o dono lê o plano, mas ninguém pelo app consegue se dar um plano', async () => {
     await assertSucceeds(authedDb(ALICE).doc(`users/${ALICE}/conta/assinatura`).get())
     await assertFails(authedDb(BOB).doc(`users/${ALICE}/conta/assinatura`).get())
     await assertFails(authedDb(ALICE).doc(`users/${ALICE}/conta/assinatura`).set({ plano: 'pro', status: 'ativa' }))
+    await assertFails(authedDb(BOB).doc(`users/${ALICE}/conta/assinatura`).delete())
+    await assertSucceeds(authedDb(ALICE).doc(`users/${ALICE}/conta/assinatura`).delete())
   })
 
   it('contador de uso só sobe de um em um', async () => {
@@ -574,5 +585,31 @@ describe('AkrGym Firestore Rules — plano e conta', () => {
     await assertSucceeds(a.doc(`users/${ALICE}/diario_dieta/2026-10-24`).delete())
     await assertSucceeds(a.doc(`users/${ALICE}/config/data`).delete())
     await assertSucceeds(uso(ALICE).delete())
+  })
+})
+
+describe('AkrGym Firestore Rules — acesso pago', () => {
+  const SEM = 'user-sem-acesso'
+  const treino = uid => authedDb(uid).doc(`users/${uid}/historico_treinos/t1`).set({ rotina_id: 'a', data: new Date(), exercicios: [{ nome: 'Supino' }] })
+  const medida = uid => authedDb(uid).doc(`users/${uid}/historico_corporal/m1`).set({ peso: 80, data: new Date() })
+
+  it('sem assinatura não grava registros, mas lê e apaga os próprios dados', async () => {
+    await env.withSecurityRulesDisabled(async c => { await c.firestore().doc(`users/${SEM}/historico_corporal/antigo`).set({ peso: 70, data: new Date() }) })
+    await assertFails(treino(SEM))
+    await assertFails(medida(SEM))
+    await assertFails(authedDb(SEM).doc(`users/${SEM}/config/data`).set({ metas: {}, refeicoes: [], treinos: {} }))
+    await assertSucceeds(authedDb(SEM).doc(`users/${SEM}/historico_corporal/antigo`).get())
+    await assertSucceeds(authedDb(SEM).doc(`users/${SEM}/historico_corporal/antigo`).delete())
+  })
+
+  it('vencido não grava; Pro sem data e teste no prazo gravam', async () => {
+    await darAcesso([SEM], { plano: 'pro', status: 'ativa', expiraEm: new Date(Date.now() - 60_000) })
+    await assertFails(treino(SEM))
+    await darAcesso([SEM], { plano: 'teste', status: 'ativa', expiraEm: new Date(Date.now() + 864e5) })
+    await assertSucceeds(medida(SEM))
+    await darAcesso([SEM], { plano: 'pro', status: 'expirada', expiraEm: new Date(Date.now() + 864e5) })
+    await assertFails(medida(SEM))
+    await darAcesso([SEM], { plano: 'pro', status: 'ativa' })
+    await assertSucceeds(treino(SEM))
   })
 })

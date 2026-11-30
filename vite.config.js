@@ -2,11 +2,37 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+
+// CPF e endereço de quem vende ficam em vendedor.local.json, fora do Git (o
+// repositório é público). Entram só nas páginas legais do build.
+const PAGINAS_LEGAIS = ['dist/termos.html', 'dist/privacidade.html']
+export function lerVendedor(caminho = 'vendedor.local.json') {
+  if (!existsSync(caminho)) return null
+  const dados = JSON.parse(readFileSync(caminho, 'utf8'))
+  const completo = /^\d{3}\.\d{3}\.\d{3}-\d{2}$/.test(dados.cpf || '') && String(dados.endereco || '').length > 10 && !/\[/.test(dados.endereco)
+  return completo ? dados : null
+}
+const dadosDoVendedor = () => ({
+  name: 'dados-do-vendedor',
+  apply: 'build',
+  closeBundle() {
+    const vendedor = lerVendedor()
+    for (const arquivo of PAGINAS_LEGAIS) {
+      if (!existsSync(arquivo)) continue
+      const html = readFileSync(arquivo, 'utf8')
+      writeFileSync(arquivo, html
+        .replaceAll('{{VENDEDOR_CPF}}', vendedor?.cpf || '[falta o CPF em vendedor.local.json]')
+        .replaceAll('{{VENDEDOR_ENDERECO}}', vendedor?.endereco || '[falta o endereço em vendedor.local.json]'))
+    }
+  },
+})
 
 export default defineConfig(() => ({
     plugins: [
       react(),
       tailwindcss(),
+      dadosDoVendedor(),
       VitePWA({
       registerType: 'autoUpdate',
       // Registra o service worker sem travar o primeiro desenho da página.
@@ -84,8 +110,8 @@ export default defineConfig(() => ({
     ],
     build: {
       rollupOptions: {
-        // Duas páginas: a apresentação pública (index.html) e o app (app.html → /app).
-        input: { index: 'index.html', app: 'app.html' },
+        // Apresentação (index.html), app (app.html → /app) e calculadora pública.
+        input: { index: 'index.html', app: 'app.html', calculadora: 'calculadora.html' },
         output: {
           manualChunks: (id) => {
             if (id.includes('node_modules')) {

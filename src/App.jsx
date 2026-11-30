@@ -11,6 +11,9 @@ import PageTransition from './components/PageTransition'
 import StartupSplash from './components/StartupSplash'
 import ErrorBoundary from './components/ErrorBoundary'
 import Layout from './components/Layout'
+import MetasDoSite from './components/MetasDoSite'
+import SemAcesso from './components/conta/SemAcesso'
+import { iniciarTeste } from './utils/pagamentos'
 
 const Login = lazy(() => import('./components/pages/Login'))
 const Home = lazy(() => import('./components/pages/Home'))
@@ -55,10 +58,21 @@ export default function App() {
   const [rotinaInicial, setRotinaInicial] = useState(null)
   const limparRotinaInicial = useCallback(() => setRotinaInicial(null), [])
   const [mostrarOnboarding, setMostrarOnboarding] = useState(true)
+  // Muda quando algo grava a configuração por fora das telas, para elas recarregarem.
+  const [versaoConfig, setVersaoConfig] = useState(0)
   const conta = useConta(user?.uid)
   // Visitante que tocou em "Criar conta": o login abre sem sair da sessão,
   // para o Login migrar os dados do visitante para a conta nova.
   const [visitanteEntrando, setVisitanteEntrando] = useState(false)
+  // Conta sem assinatura nenhuma: pede ao servidor o teste grátis (uma vez por conta).
+  const [teste, setTeste] = useState({ uid: null, estado: 'parado', erro: null })
+  const precisaTeste = Boolean(user && !user.isAnonymous && conta.carregado && !conta.temAssinatura)
+  useEffect(() => {
+    if (!precisaTeste || teste.uid === user.uid) return
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setTeste({ uid: user.uid, estado: 'pedindo', erro: null })
+    iniciarTeste().then(resposta => setTeste({ uid: user.uid, estado: resposta._erro ? 'erro' : 'ok', erro: resposta._erro || null }))
+  }, [precisaTeste, teste.uid, user])
 
   // Reseta o estado da UI quando o usuário muda (login/logout)
   const resetUIState = () => {
@@ -135,10 +149,28 @@ export default function App() {
     return <ErrorBoundary><Suspense fallback={<div className="skeleton skeleton-card" />}><Login onVoltar={user ? () => setVisitanteEntrando(false) : undefined} /></Suspense></ErrorBoundary>
   }
 
+  // Sem acesso ativo: só a tela de assinatura (com baixar e excluir dados).
+  if (!user.isAnonymous) {
+    const aguardandoTeste = !conta.carregado || (precisaTeste && teste.estado !== 'erro')
+    if (aguardandoTeste) return <ErrorBoundary><StartupSplash showWaiting /></ErrorBoundary>
+    if (!conta.plano.acesso) {
+      return (
+        <UserContext.Provider value={user}>
+          <ContaContext.Provider value={{ ...conta, abrirLogin: () => setVisitanteEntrando(true) }}>
+            <ErrorBoundary>
+              {teste.erro && <p className="sem-acesso-aviso" role="alert">Não foi possível começar o teste grátis: {teste.erro} <button type="button" onClick={() => setTeste({ uid: null, estado: 'parado', erro: null })}>Tentar de novo</button></p>}
+              <SemAcesso />
+            </ErrorBoundary>
+          </ContaContext.Provider>
+        </UserContext.Provider>
+      )
+    }
+  }
+
   const abrirConfiguracao = aba => { setAbaInicialConfig(aba); setActiveTab('configurar') }
 
   const renderPage = () => {
-    const pageKey = user?.uid || 'guest'
+    const pageKey = `${user?.uid || 'guest'}:${versaoConfig}`
     switch (activeTab) {
       case 'home':
         return <Suspense key={pageKey} fallback={<div className="skeleton skeleton-card" />}><Home onStartWorkout={chave => { setRotinaInicial(typeof chave === 'string' ? chave : null); setActiveTab('treinar') }} onIrParaConfig={abrirConfiguracao} /></Suspense>
@@ -169,6 +201,7 @@ export default function App() {
               {renderPage()}
             </PageTransition>
           </ErrorBoundary>
+          <MetasDoSite onAplicadas={() => setVersaoConfig(v => v + 1)} />
         </Layout>
       )}
       </ContaContext.Provider>

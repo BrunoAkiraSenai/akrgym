@@ -5,7 +5,8 @@ import { readFileSync } from 'node:fs'
 const read = (file) => readFileSync(new URL(`../${file}`, import.meta.url), 'utf8')
 
 test('Worker mantém a chave Gemini no ambiente e valida os tokens Firebase', () => {
-  const worker = read('cloudflare-worker/analisar-refeicao/src/index.js')
+  // A verificação dos tokens fica no módulo comum, usado também pelo Worker de pagamentos.
+  const worker = read('cloudflare-worker/analisar-refeicao/src/index.js') + read('cloudflare-worker/comum/firebase.js')
   assert.match(worker, /env\.GEMINI_API_KEY/)
   assert.match(worker, /securetoken@system\.gserviceaccount\.com/)
   assert.match(worker, /firebaseappcheck\.googleapis\.com\/v1\/jwks/)

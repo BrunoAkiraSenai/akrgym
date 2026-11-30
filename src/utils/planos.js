@@ -1,15 +1,25 @@
-// Planos do AkrGym. Hoje todos estão no Grátis, com tudo liberado e sem limite.
-// Para cobrar no futuro: ajustar recursos/limites aqui e gravar a assinatura em
-// users/{uid}/conta/assinatura pelo servidor (o app não consegue escrever lá).
+// Planos do AkrGym. O app só funciona com acesso ativo: teste grátis de 3 dias
+// (contas novas) ou Pro pago. A assinatura fica em users/{uid}/conta/assinatura
+// e só o servidor grava; as regras do banco também conferem o acesso.
 
 export const PLANO_PADRAO = 'gratis'
 
 // null = sem limite.
 export const PLANOS = {
+  // Sem assinatura ativa: só exportar os dados, excluir a conta ou assinar.
   gratis: {
     id: 'gratis',
-    nome: 'Grátis',
-    descricao: 'Todos os recursos liberados.',
+    nome: 'Sem assinatura',
+    descricao: 'Assine para usar o app.',
+    acesso: false,
+    recursos: { ia: false, amigos: false, evolucaoAvancada: false },
+    limites: { iaPorDia: 0, iaPorMes: null },
+  },
+  teste: {
+    id: 'teste',
+    nome: 'Teste grátis',
+    descricao: 'Todos os recursos por 3 dias.',
+    acesso: true,
     recursos: { ia: true, amigos: true, evolucaoAvancada: true },
     // Mesmo número do Worker (LIMITE_IA_DIA_PADRAO); o servidor é quem garante.
     limites: { iaPorDia: 20, iaPorMes: null },
@@ -17,16 +27,18 @@ export const PLANOS = {
   pro: {
     id: 'pro',
     nome: 'Pro',
-    descricao: 'Plano pago (ainda não disponível).',
+    descricao: 'Todos os recursos e mais análises de IA por dia.',
+    acesso: true,
     recursos: { ia: true, amigos: true, evolucaoAvancada: true },
-    limites: { iaPorDia: null, iaPorMes: null },
+    // Mesmo número do Worker (LIMITE_IA_DIA_PRO).
+    limites: { iaPorDia: 30, iaPorMes: null },
   },
 }
 
 // Recurso que exige conta de verdade (visitante anônimo não usa).
 const SO_COM_CONTA = new Set(['ia', 'amigos'])
 
-function paraData(valor) {
+export function paraData(valor) {
   if (!valor) return null
   if (valor instanceof Date) return valor
   if (typeof valor.toDate === 'function') return valor.toDate()

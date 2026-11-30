@@ -6,13 +6,14 @@ import { ArrowDown, ArrowUp, Plus, AlertTriangle, Loader, ChevronDown, X, Trash,
 import { useUser } from '../../context/UserContext'
 import { calcularMacrosIA } from '../../utils/gemini'
 import { THEMES, useTheme } from '../../utils/themes'
-import { buildUserDataExport, formatExportFilename } from '../../utils/exportData'
+import { baixarDados } from '../../utils/contaStore'
 import { LIMITE_NOTA, comNomesGravaveis, prepararConfigParaSalvar } from '../../utils/configValidation'
 import ContaPlano, { ExcluirConta } from '../conta/ContaPlano'
 import { focusTabWithArrowKey } from '../../utils/rovingTabs'
 import { dataTreinoParaDate, normalizarMetaSemanal } from '../../utils/fitness'
 import { duplicarRotina, estimarDuracaoMinutos, exerciseId, garantirIdsExercicios, gerarIdRotina, moverRotina, nomesDeExerciciosCompativeis, novoIdExercicio, ordenarRotinas, reordenarExercicios, sugerirProximaDivisao, valoresDoExercicio } from '../../utils/workoutSession'
 import ConfirmModal from '../ConfirmModal'
+import CalculadoraMetas from '../CalculadoraMetas'
 
 function gerarIdRefeicao() {
   return `refeicao_${Date.now()}`
@@ -72,6 +73,7 @@ export default function Configuracao({ abaInicial }) {
   const [aba, setAba] = useState(abaInicial || 'treinos')
   const [expandedKey, setExpandedKey] = useState(null)
   const [expandedMeal, setExpandedMeal] = useState(null)
+  const [calculadoraAberta, setCalculadoraAberta] = useState(false)
   // Divisão que a Home sugere como próxima (pela ordem e pelo último treino).
   const [proximaChave, setProximaChave] = useState(null)
   const [showNewRoutine, setShowNewRoutine] = useState(false)
@@ -467,6 +469,12 @@ export default function Configuracao({ abaInicial }) {
     setAlteracaoPendente(true)
   }
 
+  const usarMetasCalculadas = metas => {
+    setConfig(atual => ({ ...atual, metas }))
+    setAlteracaoPendente(true)
+    setCalculadoraAberta(false)
+  }
+
   const updateRefeicao = (idx, campo, valor) => {
     const n = { ...config, refeicoes: (config.refeicoes || []).map((r, i) => i === idx ? { ...r, [campo]: valor } : r) }
     setConfig(n)
@@ -598,27 +606,7 @@ export default function Configuracao({ abaInicial }) {
     setExportando(true)
     setErro(null)
     try {
-      const [configSnap, treinosSnap, dietaSnap, medidasSnap] = await Promise.all([
-        getDoc(CONFIG_REF(user.uid)),
-        getDocs(collection(db, 'users', user.uid, 'historico_treinos')),
-        getDocs(collection(db, 'users', user.uid, 'diario_dieta')),
-        getDocs(collection(db, 'users', user.uid, 'historico_corporal')),
-      ])
-      const dados = buildUserDataExport({
-        config: configSnap.exists() ? configSnap.data() : config,
-        treinos: treinosSnap.docs.map(snapshot => ({ id: snapshot.id, ...snapshot.data() })),
-        diarioDieta: dietaSnap.docs.map(snapshot => ({ id: snapshot.id, ...snapshot.data() })),
-        medidas: medidasSnap.docs.map(snapshot => ({ id: snapshot.id, ...snapshot.data() })),
-      })
-      const blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json;charset=utf-8' })
-      const url = URL.createObjectURL(blob)
-      const link = document.createElement('a')
-      link.href = url
-      link.download = formatExportFilename()
-      document.body.appendChild(link)
-      link.click()
-      link.remove()
-      setTimeout(() => URL.revokeObjectURL(url), 0)
+      await baixarDados(user.uid, config)
       mostrarSucesso('Seus dados foram exportados em JSON.')
     } catch (err) {
       setErro(`Não foi possível exportar os dados: ${err.message}`)
@@ -915,6 +903,10 @@ export default function Configuracao({ abaInicial }) {
 
           <div className="settings-goals card-premium cfg-block">
             <div><h3 className="cfg-block-title">Metas diárias</h3><p className="cfg-subtitle">Orientam o progresso mostrado no Diário.</p></div>
+            <button type="button" className="cfg-btn cfg-btn-outline" aria-expanded={calculadoraAberta} onClick={() => setCalculadoraAberta(aberta => !aberta)}>
+              {calculadoraAberta ? 'Fechar calculadora' : 'Calcular minhas metas'}
+            </button>
+            {calculadoraAberta && <CalculadoraMetas onUsar={usarMetasCalculadas} />}
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
               {[
                 { key: 'kcal', label: 'Calorias', unit: 'kcal', val: config.metas?.kcal ?? 1970 },

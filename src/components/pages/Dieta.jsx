@@ -150,6 +150,7 @@ export default function Dieta({ onIrParaConfig }) {
   const [erroIA, setErroIA] = useState(null)
   const [pularConfirmId, setPularConfirmId] = useState(null)
   const [analisando, setAnalisando] = useState(false)
+  const [iaEsperando, setIaEsperando] = useState(false)
   const [ultimaAnalise, setUltimaAnalise] = useState({})
   const ultimoRequisicaoTime = useRef(0)
 
@@ -452,9 +453,9 @@ export default function Dieta({ onIrParaConfig }) {
     const version = formVersion.current
     setAnalisando(true)
     ultimoRequisicaoTime.current = agora
-    setAiLoading(true); setErroIA(null)
+    setAiLoading(true); setErroIA(null); setIaEsperando(false)
     try {
-      const parsed = await calcularMacrosIA(textoSanitizado)
+      const parsed = await calcularMacrosIA(textoSanitizado, { aoEsperar: () => { if (request === aiRequest.current) setIaEsperando(true) } })
       if (request !== aiRequest.current || generation !== context.current) return
       if (version !== formVersion.current) {
         showToast('O formulário mudou durante a análise. Seus dados foram preservados.', 'sucesso')
@@ -681,7 +682,7 @@ export default function Dieta({ onIrParaConfig }) {
                   <rect x="0.75" y="0.75" width="calc(100% - 1.5px)" height="calc(100% - 1.5px)" rx="15" pathLength="100" />
                 </svg>
               )}
-              <div className="diet-ai-head"><span id="diet-ai-title" className="diet-section-label diet-section-label-ai"><Sparkles size={13} /> Registrar alimento</span><span className={`diet-ai-helper ${aiLoading ? 'diet-ai-helper-loading' : ''}`} aria-live="polite">{aiLoading ? 'Analisando sua descrição...' : 'A IA estima; você revisa antes de salvar'}</span></div>
+              <div className="diet-ai-head"><span id="diet-ai-title" className="diet-section-label diet-section-label-ai"><Sparkles size={13} /> Registrar alimento</span><span className={`diet-ai-helper ${aiLoading ? 'diet-ai-helper-loading' : ''}`} aria-live="polite">{aiLoading ? (iaEsperando ? 'Muita gente agora. Tentando de novo...' : 'Analisando sua descrição...') : 'A IA estima; você revisa antes de salvar'}</span></div>
               <textarea aria-labelledby="diet-ai-title" rows={2} maxLength={LIMITS.textoIA} readOnly={aiLoading}
                 placeholder="Descreva o que comeu. Ex.: parmegiana de frango com arroz"
                 value={aiInput} onChange={e => { ++formVersion.current; setAiInput(sanitizarTexto(e.target.value).slice(0, LIMITS.textoIA)) }}

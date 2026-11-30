@@ -1,7 +1,7 @@
 // Fluxos principais rodando no app real (laboratório com Firebase falso).
 import test, { after } from 'node:test'
 import assert from 'node:assert/strict'
-import { abrirApp, fecharNavegador, lerDoc, listarDocs, navegar, UID } from './lab.mjs'
+import { abrirApp, fecharNavegador, lerDoc, listarDocs, navegar, LAB_URL, UID } from './lab.mjs'
 
 after(fecharNavegador)
 
@@ -95,6 +95,121 @@ test('excluir conta apaga os dados e volta para o login', async () => {
   await page.getByLabel('E-mail').first().waitFor({ timeout: 15000 })
   const restantes = await listarDocs(page, `users/${UID}/`)
   assert.deepEqual(restantes, [])
+  assert.deepEqual(erros, [])
+  await contexto.close()
+})
+
+test('calculadora nas Configurações troca as metas da dieta', async () => {
+  const { page, contexto, erros } = await abrirApp()
+  await navegar(page, 'Configurar')
+  await page.getByRole('tab', { name: 'Dieta' }).click()
+  await page.getByRole('button', { name: 'Calcular minhas metas' }).click()
+  const form = page.locator('.calc-form')
+  await form.getByLabel('Sexo (para a fórmula)').selectOption('homem')
+  await form.getByLabel('Idade', { exact: true }).fill('25')
+  await form.getByLabel('Peso (kg)').fill('80')
+  await form.getByLabel('Altura (cm)').fill('180')
+  await form.getByLabel('Atividade').selectOption('moderado')
+  await form.getByRole('button', { name: 'Calcular' }).click()
+  await form.getByRole('button', { name: 'Usar estas metas' }).click()
+  await page.waitForFunction(caminho => window.__labDocs.get(caminho)?.metas?.kcal === 2800, `users/${UID}/config/data`, { timeout: 10000 })
+  assert.deepEqual(erros, [])
+  await contexto.close()
+})
+
+test('metas da página pública só valem depois de confirmar no app', async () => {
+  const { page, contexto, erros } = await abrirApp()
+  await page.goto(`${LAB_URL}/calculadora.html`)
+  await page.getByLabel('Sexo (para a fórmula)').selectOption('mulher')
+  await page.getByLabel('Idade', { exact: true }).fill('30')
+  await page.getByLabel('Peso (kg)').fill('62,5')
+  await page.getByLabel('Altura (cm)').fill('165')
+  await page.getByRole('button', { name: 'Calcular' }).click()
+  const kcal = Number((await page.locator('#kcal').textContent()).replace('.', ''))
+  await page.getByRole('link', { name: 'Usar no meu diário' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Confirmar' }).click()
+  await page.waitForFunction(([caminho, valor]) => window.__labDocs.get(caminho)?.metas?.kcal === valor, [`users/${UID}/config/data`, kcal], { timeout: 10000 })
+  assert.equal(await page.evaluate(() => localStorage.getItem('akrgym-metas-calculadas')), null)
+  assert.deepEqual(erros, [])
+  await contexto.close()
+})
+
+async function informarMedidas(page) {
+  const form = page.locator('.calc-form')
+  await form.getByLabel('Sexo (para a fórmula)').selectOption('homem')
+  await form.getByLabel('Idade', { exact: true }).fill('25')
+  await form.getByLabel('Peso (kg)').fill('80')
+  await form.getByLabel('Altura (cm)').fill('180')
+  await form.getByRole('button', { name: 'Calcular' }).click()
+  await page.getByRole('checkbox', { name: /aceito os Termos/ }).check()
+  await page.getByRole('checkbox', { name: /fora do Brasil/ }).check()
+  return form
+}
+const configDe = page => page.waitForFunction(caminho => window.__labDocs.get(caminho)?.onboardingConcluido === true, `users/${UID}/config/data`, { timeout: 10000 })
+
+test('cadastro: medidas primeiro, plano recomendado com porções ajustadas e peso guardado se marcado', async () => {
+  const { page, contexto, erros } = await abrirApp({ scene: 'novo' })
+  const pesosAntes = (await listarDocs(page, `users/${UID}/historico_corporal/`)).length
+  const form = await informarMedidas(page)
+  await form.getByLabel('Guardar meu peso de hoje na aba Evolução').check()
+  await form.getByRole('button', { name: 'Continuar com estas metas' }).click()
+  for (const nome of [/Plano Recomendado/, /iniciante/i]) await page.getByRole('button', { name: nome }).click()
+  await page.getByRole('button', { name: 'Confirmar Plano' }).click()
+  await configDe(page)
+  const config = await lerDoc(page, `users/${UID}/config/data`)
+  assert.equal(config.metas.kcal, 2480)
+  assert.ok(Math.abs(config.refeicoes.reduce((s, r) => s + r.kcal, 0) - 2480) <= 5)
+  assert.equal('peso' in config, false)
+  assert.equal(config.aceite.versao, '2026-11-29')
+  await page.waitForFunction(([prefixo, n]) => [...window.__labDocs.keys()].filter(k => k.startsWith(prefixo)).length === n + 1, [`users/${UID}/historico_corporal/`, pesosAntes], { timeout: 10000 })
+  assert.deepEqual(erros, [])
+  await contexto.close()
+})
+
+test('cadastro: começar do zero também usa as metas e não guarda o peso', async () => {
+  const { page, contexto, erros } = await abrirApp({ scene: 'novo' })
+  const pesosAntes = (await listarDocs(page, `users/${UID}/historico_corporal/`)).length
+  await (await informarMedidas(page)).getByRole('button', { name: 'Continuar com estas metas' }).click()
+  await page.getByRole('button', { name: /Começar do Zero/ }).click()
+  await configDe(page)
+  assert.equal((await lerDoc(page, `users/${UID}/config/data`)).metas.kcal, 2480)
+  assert.equal((await listarDocs(page, `users/${UID}/historico_corporal/`)).length, pesosAntes)
+  assert.deepEqual(erros, [])
+  await contexto.close()
+})
+
+test('cadastro: dá para pular as medidas', async () => {
+  const { page, contexto, erros } = await abrirApp({ scene: 'novo' })
+  await page.getByRole('button', { name: 'Pular por agora' }).click()
+  await page.getByRole('alert').filter({ hasText: 'aceite' }).waitFor()
+  await page.getByRole('checkbox', { name: /aceito os Termos/ }).check()
+  await page.getByRole('checkbox', { name: /fora do Brasil/ }).check()
+  await page.getByRole('button', { name: 'Pular por agora' }).click()
+  for (const nome of [/Plano Recomendado/, /Prefiro não informar/, /iniciante/i, /^Manter Saúde/]) await page.getByRole('button', { name: nome }).click()
+  await page.getByRole('button', { name: 'Confirmar Plano' }).click()
+  await configDe(page)
+  assert.equal((await lerDoc(page, `users/${UID}/config/data`)).metas.kcal, 2000)
+  assert.deepEqual(erros, [])
+  await contexto.close()
+})
+
+test('sem assinatura: só a tela de assinar, com baixar e excluir dados', async () => {
+  const { page, contexto, erros } = await abrirApp({ scene: 'sem-acesso' })
+  await page.getByRole('heading', { name: 'Seu acesso terminou' }).waitFor({ timeout: 15000 })
+  assert.equal(await page.locator('nav.aether-nav').count(), 0)
+  await page.getByRole('button', { name: 'Baixar meus dados' }).waitFor()
+  await page.getByRole('button', { name: 'Excluir conta' }).waitFor()
+  await page.getByText('R$ 15,00 por 30 dias, pago por Pix').waitFor()
+  assert.deepEqual(erros, [])
+  await contexto.close()
+})
+
+test('conta nova recebe o teste grátis antes do cadastro', async () => {
+  const { page, contexto, erros } = await abrirApp({ scene: 'novo' })
+  await page.getByRole('checkbox', { name: /aceito os Termos/ }).waitFor({ timeout: 15000 })
+  const assinatura = await lerDoc(page, `users/${UID}/conta/assinatura`)
+  assert.equal(assinatura.plano, 'teste')
+  assert.ok(new Date(assinatura.expiraEm) > new Date(Date.now() + 2.9 * 864e5))
   assert.deepEqual(erros, [])
   await contexto.close()
 })

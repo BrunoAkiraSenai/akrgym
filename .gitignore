@@ -79,3 +79,6 @@ cloudflare-worker/analisar-refeicao/node_modules/
 **/.impeccable/live/deferred-svelte-component-accepts.json
 **/.impeccable/live/*.png
 # impeccable-ignore-end
+
+# Dados do vendedor (CPF e endereço): só no build de produção, nunca no Git.
+vendedor.local.json

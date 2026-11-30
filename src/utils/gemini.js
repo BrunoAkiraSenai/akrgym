@@ -4,6 +4,7 @@ import { NUTRITION_RESULT_ERROR, validarResultadoMacros, validarTextoAlimento } 
 import { normalizarItensIA } from './itensIA.js'
 import { MENSAGENS_BLOQUEIO } from './planos.js'
 import { registrarUsoIA } from './contaStore.js'
+import { comEsperaNoPico, guardarAnalise, lerAnalise } from './iaCliente.js'
 
 /**
  * calcularMacrosIA — análise de macros via backend seguro.
@@ -24,7 +25,7 @@ function functionUrl() {
   return configured.endsWith('/analisarRefeicao') ? configured : `${configured}/analisarRefeicao`
 }
 
-export async function calcularMacrosIA(textoAlimentos) {
+export async function calcularMacrosIA(textoAlimentos, { aoEsperar } = {}) {
   const texto = typeof textoAlimentos === 'string' ? textoAlimentos.trim() : ''
   const erroDeEntrada = validarTextoAlimento(texto)
   if (erroDeEntrada) return { ...FALLBACK, nome: texto, _erro: erroDeEntrada }
@@ -32,6 +33,9 @@ export async function calcularMacrosIA(textoAlimentos) {
   const usuario = auth.currentUser
   if (!usuario) return { ...FALLBACK, nome: texto, _erro: 'Sua sessão expirou. Entre novamente para usar a análise por IA.' }
   if (usuario.isAnonymous) return { ...FALLBACK, nome: texto, _erro: MENSAGENS_BLOQUEIO.conta, _motivo: 'conta' }
+  // Texto já analisado neste aparelho: não gasta cota nem o limite do dia.
+  const guardada = lerAnalise(usuario.uid, texto)
+  if (guardada) return { ...guardada, nome: texto }
   if (!appCheck) return { ...FALLBACK, nome: texto, _erro: 'A proteção da IA ainda não está configurada neste ambiente.' }
 
   try {
@@ -41,24 +45,27 @@ export async function calcularMacrosIA(textoAlimentos) {
     ])
     if (!appCheckToken?.token) throw new Error('Token App Check ausente')
 
-    const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), CLIENT_REQUEST_TIMEOUT_MS)
-    let response
-    try {
-      response = await fetch(functionUrl(), {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${idToken}`,
-          'X-Firebase-AppCheck': appCheckToken.token,
-        },
-        body: JSON.stringify({ textoAlimentos: texto }),
-        signal: controller.signal,
-      })
-    } finally {
-      clearTimeout(timer)
+    const pedir = async () => {
+      const controller = new AbortController()
+      const timer = setTimeout(() => controller.abort(), CLIENT_REQUEST_TIMEOUT_MS)
+      try {
+        const response = await fetch(functionUrl(), {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${idToken}`,
+            'X-Firebase-AppCheck': appCheckToken.token,
+          },
+          body: JSON.stringify({ textoAlimentos: texto }),
+          signal: controller.signal,
+        })
+        const payload = await response.json().catch(() => ({}))
+        return { response, payload, pico: response.status === 429 && payload._motivo === 'pico' }
+      } finally {
+        clearTimeout(timer)
+      }
     }
-    const payload = await response.json().catch(() => ({}))
+    const { response, payload } = await comEsperaNoPico(pedir, { aoEsperar })
     if (response.status === 429) {
       return {
         ...FALLBACK,
@@ -88,7 +95,7 @@ export async function calcularMacrosIA(textoAlimentos) {
     // Análise concluída conta no uso do dia e do mês (o app avisa antes do limite).
     void registrarUsoIA(usuario.uid)
 
-    return {
+    const analise = {
       nome: texto,
       kcal: Math.round(parsed.kcal),
       proteinas: Math.round(parsed.p),
@@ -98,6 +105,8 @@ export async function calcularMacrosIA(textoAlimentos) {
       // Detalhe por item (Worker v2); vazio quando o Worker ainda é o antigo.
       itens: normalizarItensIA(payload.itens),
     }
+    guardarAnalise(usuario.uid, texto, analise)
+    return analise
   } catch (err) {
     if (err instanceof TypeError && /Failed to fetch|NetworkError|Load failed/i.test(err.message || '')) {
       return {
