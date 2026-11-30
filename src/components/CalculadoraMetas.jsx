@@ -1,9 +1,14 @@
 import { useState } from 'react'
+import { Activity, CalendarDays, Calculator, ChevronDown, Lightbulb, Ruler, Target, VenusAndMars, Weight } from 'lucide-react'
 import { calcularMetas, NIVEIS_ATIVIDADE, OBJETIVOS } from '../utils/calculadoras'
+
+function Rotulo({ Icone, children }) {
+  return <span className="calc-rotulo"><Icone size={15} aria-hidden="true" />{children}</span>
+}
 
 // Formulário curto de estimativa de metas. Peso, altura e idade ficam só nesta
 // tela: o que é salvo são as metas que a pessoa decidir usar.
-export default function CalculadoraMetas({ sexoInicial = '', objetivoInicial = 'manter', fixarObjetivo = false, textoUsar = 'Usar estas metas', oferecerGuardarPeso = false, onUsar }) {
+export default function CalculadoraMetas({ sexoInicial = '', objetivoInicial = 'manter', fixarObjetivo = false, textoUsar = 'Usar estas metas', oferecerGuardarPeso = false, dica = null, onUsar }) {
   const [dados, setDados] = useState({ sexo: sexoInicial, idade: '', peso: '', altura: '', atividade: 'leve', objetivo: objetivoInicial })
   const [resultado, setResultado] = useState(null)
   // Peso é dado de saúde: só é guardado se a pessoa marcar.
@@ -18,47 +23,51 @@ export default function CalculadoraMetas({ sexoInicial = '', objetivoInicial = '
     guardarPeso,
   })
 
-  const campoNumero = (campo, rotulo, modo) => (
+  const campoNumero = (campo, Icone, rotulo, modo, exemplo, unidade) => (
     <label className="calc-campo">
-      <span>{rotulo}</span>
-      <input type="text" inputMode={modo} autoComplete="off" value={dados[campo]} onChange={e => mudar(campo, e.target.value)}
-        aria-invalid={resultado?.campo === campo || undefined} />
+      <Rotulo Icone={Icone}>{rotulo}</Rotulo>
+      <span className="calc-entrada">
+        <input type="text" inputMode={modo} autoComplete="off" placeholder={exemplo} aria-label={`${rotulo} (${unidade})`} value={dados[campo]} onChange={e => mudar(campo, e.target.value)}
+          aria-invalid={resultado?.campo === campo || undefined} />
+        <span className="calc-unidade" aria-hidden="true">{unidade}</span>
+      </span>
+    </label>
+  )
+
+  const campoLista = (campo, Icone, rotulo, opcoes, largo = false) => (
+    <label className={`calc-campo${largo ? ' calc-largo' : ''}`}>
+      <Rotulo Icone={Icone}>{rotulo}</Rotulo>
+      <span className="calc-entrada calc-lista">
+        <select aria-label={rotulo} value={dados[campo]} onChange={e => mudar(campo, e.target.value)} aria-invalid={resultado?.campo === campo || undefined}>
+          {opcoes}
+        </select>
+        <ChevronDown size={18} className="calc-seta" aria-hidden="true" />
+      </span>
     </label>
   )
 
   return (
     <form className="calc-form" onSubmit={calcular} noValidate>
       <div className="calc-grade">
-        <label className="calc-campo">
-          <span>Sexo (para a fórmula)</span>
-          <select value={dados.sexo} onChange={e => mudar('sexo', e.target.value)} aria-invalid={resultado?.campo === 'sexo' || undefined}>
-            <option value="">Escolha</option>
-            <option value="mulher">Mulher</option>
-            <option value="homem">Homem</option>
-          </select>
-        </label>
-        {campoNumero('idade', 'Idade', 'numeric')}
-        {campoNumero('peso', 'Peso (kg)', 'decimal')}
-        {campoNumero('altura', 'Altura (cm)', 'decimal')}
-        <label className="calc-campo calc-largo">
-          <span>Atividade</span>
-          <select value={dados.atividade} onChange={e => mudar('atividade', e.target.value)}>
-            {NIVEIS_ATIVIDADE.map(n => <option key={n.chave} value={n.chave}>{n.nome} ({n.detalhe})</option>)}
-          </select>
-        </label>
-        {!fixarObjetivo && (
-          <label className="calc-campo calc-largo">
-            <span>Objetivo</span>
-            <select value={dados.objetivo} onChange={e => mudar('objetivo', e.target.value)}>
-              {OBJETIVOS.map(o => <option key={o.chave} value={o.chave}>{o.nome}</option>)}
-            </select>
-          </label>
-        )}
+        {campoLista('sexo', VenusAndMars, 'Sexo', <>
+          <option value="">Escolha</option>
+          <option value="mulher">Mulher</option>
+          <option value="homem">Homem</option>
+        </>)}
+        {campoNumero('idade', CalendarDays, 'Idade', 'numeric', 'Ex: 28', 'anos')}
+        {campoNumero('peso', Weight, 'Peso', 'decimal', 'Ex: 75', 'kg')}
+        {campoNumero('altura', Ruler, 'Altura', 'decimal', 'Ex: 175', 'cm')}
+        {campoLista('atividade', Activity, 'Atividade', NIVEIS_ATIVIDADE.map(n => <option key={n.chave} value={n.chave}>{n.nome} ({n.detalhe})</option>), true)}
+        {!fixarObjetivo && campoLista('objetivo', Target, 'Objetivo', OBJETIVOS.map(o => <option key={o.chave} value={o.chave}>{o.nome}</option>), true)}
       </div>
 
-      <button type="submit" className="btn-secondary calc-botao">Calcular</button>
+      {dica && !resultado?.metas && <p className="calc-dica"><Lightbulb size={18} aria-hidden="true" /><span>{dica}</span></p>}
 
       {resultado?.erro && <p className="calc-erro" role="alert">{resultado.erro}</p>}
+
+      {!resultado?.metas && (
+        <button type="submit" className="btn-primary calc-botao calc-calcular"><Calculator size={19} aria-hidden="true" /> Calcular</button>
+      )}
 
       {resultado?.metas && (
         <div className="calc-resultado" role="status">

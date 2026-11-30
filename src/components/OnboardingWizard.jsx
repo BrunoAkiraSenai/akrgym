@@ -1,11 +1,11 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { addDoc, collection, doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore'
 import { db } from '../firebase'
 import { useUser } from '../context/UserContext'
 import PROTOCOLO_BASE from '../config/protocolo'
 import { REFEICOES, METAS_DIARIAS } from '../config/dieta'
 import { TREINOS_FEMININOS, DIETAS_FEMININAS } from '../config/perfilFeminino'
-import { Dumbbell, Sparkles, Zap, Check, Loader, Apple } from 'lucide-react'
+import { Dumbbell, Sparkles, Zap, Check, Loader, Apple, Lock, UserRound } from 'lucide-react'
 import CalculadoraMetas from './CalculadoraMetas'
 import { CHAVE_METAS_CALCULADAS, lerMetasCalculadas } from '../utils/calculadoras'
 import { ajustarRefeicoes } from '../utils/porcoes'
@@ -133,6 +133,7 @@ export default function OnboardingWizard({ onComplete }) {
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState(null)
   const [verificando, setVerificando] = useState(true)
+  const aceitesRef = useRef(null)
 
   const verificarPrimeiroAcesso = useCallback(async () => {
     const controller = new AbortController()
@@ -269,7 +270,7 @@ export default function OnboardingWizard({ onComplete }) {
 
   const irParaOpcoes = (metas, dados) => {
     // Dados de saúde só com consentimento: nada segue sem o aceite.
-    if (!aceito || !aceitoExterior) { setErro('Para continuar, marque as duas caixas de aceite no topo.'); window.scrollTo({ top: 0, behavior: 'smooth' }); return }
+    if (!aceito || !aceitoExterior) { setErro('Para continuar, marque as duas caixas de aceite abaixo.'); aceitesRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return }
     setErro(null)
     setMetasProprias(metas)
     setSobre(dados)
@@ -285,26 +286,45 @@ export default function OnboardingWizard({ onComplete }) {
 
   if (etapa === 'corpo') {
     return (
-      <div className="flex flex-col gap-3 px-4 py-8 max-w-md mx-auto">
-        <div className="text-center mb-1">
-          <h1 className="text-xl font-bold text-white tracking-tight">Bem-vindo ao AkrGym!</h1>
-          <p className="text-neutral-400 text-sm mt-1">Conte sobre você para as metas serem do seu tamanho</p>
-        </div>
-        {erro && <div className="bg-red-500/10 border border-red-500/20 rounded-2xl p-3 text-red-400 text-xs" role="alert">{erro}</div>}
-        <label className="calc-marcar text-xs text-neutral-300">
-          <input type="checkbox" checked={aceito} onChange={e => { setAceito(e.target.checked); setErro(null) }} />
-          <span>Tenho 18 anos ou mais, aceito os <a className="link-termos" href="/termos" target="_blank" rel="noopener">Termos de Uso</a> e a <a className="link-termos" href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a> e autorizo o uso dos meus dados de saúde, inclusive o envio do texto das refeições à IA, para o app funcionar.</span>
-        </label>
-        <label className="calc-marcar text-xs text-neutral-300">
-          <input type="checkbox" checked={aceitoExterior} onChange={e => { setAceitoExterior(e.target.checked); setErro(null) }} />
-          <span>Concordo que meus dados sejam guardados e processados em servidores fora do Brasil (Google, Cloudflare e Mercado Pago).</span>
-        </label>
+      <div className="onb-tela">
+        <header className="onb-topo">
+          <span className="onb-icone" aria-hidden="true"><Dumbbell size={28} /></span>
+          <div className="min-w-0">
+            <h1>Bem-vindo ao <span>AkrGym</span>!</h1>
+            <p>Conte sobre você para as metas serem do seu tamanho.</p>
+          </div>
+        </header>
+
         {metasDoSite && (
           <button type="button" onClick={() => irParaOpcoes(metasDoSite, null)} className="btn-secondary calc-botao">Usar as {metasDoSite.kcal} kcal que calculei no site</button>
         )}
-        <CalculadoraMetas oferecerGuardarPeso textoUsar="Continuar com estas metas" onUsar={irParaOpcoes} />
-        <p className="text-neutral-400 text-[11px] leading-relaxed">Idade e altura não são salvas. O peso só é guardado se você marcar a opção.</p>
-        <button type="button" onClick={() => irParaOpcoes(null, null)} className="text-neutral-400 hover:text-white text-xs py-3">Pular por agora</button>
+
+        <section className="card-premium onb-cartao" aria-labelledby="onb-dados">
+          <div className="onb-secao">
+            <span className="onb-icone onb-icone-p" aria-hidden="true"><UserRound size={20} /></span>
+            <div>
+              <h2 id="onb-dados">Seus dados</h2>
+              <p>Para calcular suas calorias e macros</p>
+            </div>
+          </div>
+          <CalculadoraMetas oferecerGuardarPeso textoUsar="Continuar com estas metas" onUsar={irParaOpcoes}
+            dica="Sexo, idade, peso e altura entram na fórmula das calorias; com elas montamos um plano do seu tamanho." />
+        </section>
+
+        <section className="onb-aceites" ref={aceitesRef} aria-label="Aceites para continuar">
+          {erro && <p className="onb-erro" role="alert">{erro}</p>}
+          <label className="onb-aceite">
+            <input type="checkbox" checked={aceito} onChange={e => { setAceito(e.target.checked); setErro(null) }} />
+            <span>Tenho 18 anos ou mais, aceito os <a className="link-termos" href="/termos" target="_blank" rel="noopener">Termos de Uso</a> e a <a className="link-termos" href="/privacidade" target="_blank" rel="noopener">Política de Privacidade</a> e autorizo o uso dos meus dados de saúde, inclusive o envio do texto das refeições à IA, para o app funcionar.</span>
+          </label>
+          <label className="onb-aceite">
+            <input type="checkbox" checked={aceitoExterior} onChange={e => { setAceitoExterior(e.target.checked); setErro(null) }} />
+            <span>Concordo que meus dados sejam guardados e processados em servidores fora do Brasil (Google, Cloudflare e Mercado Pago).</span>
+          </label>
+        </section>
+
+        <p className="onb-nota"><Lock size={14} aria-hidden="true" /> Idade e altura não são salvas. O peso só é guardado se você marcar a opção.</p>
+        <button type="button" onClick={() => irParaOpcoes(null, null)} className="onb-pular">Pular por agora</button>
       </div>
     )
   }
