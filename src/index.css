@@ -56,11 +56,11 @@
 }
 
 :root {
-  /* ===== PALETA DEFAULT: Esmeralda (dessaturado) ===== */
-  --brand-50: #e1f4eb;  --brand-100: #ccebdb;  --brand-200: #aadcc5;
-  --brand-300: #7bc6a8; --brand-400: #4ea485;  --brand-500: #318468;
-  --brand-600: #216650; --brand-700: #194e3f;  --brand-800: #153c31;
-  --brand-900: #112f27;
+  /* ===== PALETA PADRÃO: verde da marca AkrGym (#28d79b), igual a themes.js ===== */
+  --brand-50: #e9fcf4;  --brand-100: #c8f7e3;  --brand-200: #93efc9;
+  --brand-300: #5ee6b0; --brand-400: #28d79b;  --brand-500: #20c48c;
+  --brand-600: #169a6e; --brand-700: #127a57;  --brand-800: #0f5e44;
+  --brand-900: #0c4a37;
 
   --accent-50: #e0f5f6;  --accent-100: #caebef;  --accent-200: #a9dde3;
   --accent-300: #78c9d3; --accent-400: #42a9b9;  --accent-500: #2f8796;
@@ -68,9 +68,9 @@
   --accent-900: #213a44;
 
   /* Cores base (override por themes.js) */
-  --brand: #318468;
-  --brand-bright: #4ea485;
-  --brand-rgb: 49, 132, 104;
+  --brand: #20c48c;
+  --brand-bright: #28d79b;
+  --brand-rgb: 32, 196, 140;
 
   --accent: #2f8796;
   --accent-bright: #42a9b9;
@@ -100,7 +100,8 @@
   --gradient-primary: linear-gradient(135deg, var(--brand), var(--accent), var(--accent2));
   --gradient-aether: linear-gradient(135deg, var(--brand), var(--accent), var(--accent2));
   --gradient-gold-emerald: linear-gradient(135deg, var(--highlight), var(--brand-bright));
-  --gradient-premium-btn: linear-gradient(110deg, var(--highlight) 0%, var(--brand) 50%, var(--accent) 100%);
+  /* Botão principal: o verde da marca, sem o dourado. */
+  --gradient-premium-btn: linear-gradient(110deg, var(--brand-bright) 0%, var(--brand) 100%);
   --gradient-border-animated: linear-gradient(120deg, var(--brand), var(--accent), var(--accent2), var(--brand));
   --gradient-fire: linear-gradient(135deg, #f59e0b, #ef4444);
 
@@ -2046,7 +2047,12 @@ button.home-next:focus-visible { outline: 2px solid var(--brand-bright); outline
 .calc-dica svg { color: rgb(var(--brand-rgb)); flex: none; margin-top: 0.05rem; }
 .calc-calcular { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 3.1rem; font-size: 1rem; }
 
+/* Nome da marca: "Akr" no texto e "Gym" no verde. */
+.marca-nome { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.03em; color: var(--text-primary); }
+.marca-nome span { color: var(--brand-bright); }
+
 /* ===== Boas-vindas (primeiro passo) ===== */
+.onb-logo { display: block; width: 4.2rem; height: auto; flex: none; }
 .onb-tela { display: flex; flex-direction: column; gap: 1rem; max-width: 30rem; margin: 0 auto; padding: 2rem 1rem 2.5rem; }
 .onb-topo { display: flex; align-items: center; gap: 0.9rem; }
 .onb-topo h1 { font-family: var(--font-display); font-size: 1.45rem; font-weight: 800; line-height: 1.15; letter-spacing: -0.02em; color: var(--text-primary); }

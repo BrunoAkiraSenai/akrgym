@@ -35,6 +35,11 @@ const red = {
   50: '#fef2f2', 100: '#fee2e2', 200: '#fecaca', 300: '#fca5a5', 400: '#f87171',
   500: '#ef4444', 600: '#dc2626', 700: '#b91c1c', 800: '#991b1b', 900: '#7f1d1d',
 }
+// Verde da marca AkrGym (neon), sem dessaturar: o 400 é o verde oficial #28d79b.
+const marca = {
+  50: '#e9fcf4', 100: '#c8f7e3', 200: '#93efc9', 300: '#5ee6b0', 400: '#28d79b',
+  500: '#20c48c', 600: '#169a6e', 700: '#127a57', 800: '#0f5e44', 900: '#0c4a37',
+}
 const hexToRgb = (hex) => {
   const h = hex.replace('#', '')
   const r = parseInt(h.substring(0, 2), 16)
@@ -102,9 +107,9 @@ export const THEMES = [
   },
   {
     id: 'esmeralda',
-    name: 'Esmeralda',
+    name: 'AkrGym',
     emoji: '🟢',
-    brand: M(emerald),
+    brand: marca,
     accent: M(cyan),
     accent2Hex: desaturate('#6366f1'),
     highlightHex: desaturate('#f0c75e'),
