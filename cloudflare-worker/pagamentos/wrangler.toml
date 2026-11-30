@@ -16,7 +16,7 @@ FIREBASE_APP_ID = "1:272661727889:web:532c4b51c35afa28d64d30"
 ALLOWED_ORIGINS = "https://akrgym.com,https://www.akrgym.com"
 ALLOW_LOCAL_ORIGIN = "false"
 # Interruptor geral da venda. Só "true" quando Bruno mandar abrir.
-PAGAMENTOS_ATIVOS = "false"
+PAGAMENTOS_ATIVOS = "true"
 
 # Mesmo KV do Worker da IA: ele lê a chave plano:{uid} para dar o limite do Pro.
 [[kv_namespaces]]

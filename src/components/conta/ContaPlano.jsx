@@ -5,7 +5,6 @@ import { auth } from '../../firebase'
 import { useContaAtual } from '../../context/ContaContext'
 import { excluirConta } from '../../utils/contaStore'
 import { precisaEntrarDeNovo } from '../../utils/planos'
-import { pagamentosVisiveis } from '../../utils/pagamentos'
 import AssinarPro from './AssinarPro'
 
 const PALAVRA = 'EXCLUIR'
@@ -32,7 +31,7 @@ export default function ContaPlano({ user }) {
         {user.isAnonymous && abrirLogin && <button type="button" onClick={abrirLogin} className="settings-action settings-action-primary mt-2">Criar conta ou entrar</button>}
       </div>
     </section>
-    {pagamentosVisiveis() && !user.isAnonymous && <AssinarPro />}
+    {!user.isAnonymous && <AssinarPro />}
     </>
   )
 }

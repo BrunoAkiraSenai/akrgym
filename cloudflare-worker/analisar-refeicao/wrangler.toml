@@ -17,7 +17,7 @@ ALLOW_LOCAL_ORIGIN = "false"
 LIMITE_IA_DIA = "20"
 LIMITE_IA_DIA_PRO = "30"
 # Só "true" quando o app passar a exigir assinatura (teste ou Pro no KV plano:{uid}).
-EXIGIR_ASSINATURA = "false"
+EXIGIR_ASSINATURA = "true"
 
 [[kv_namespaces]]
 binding = "USO_IA"

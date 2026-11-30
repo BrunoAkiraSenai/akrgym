@@ -10,9 +10,6 @@ export const PERIODOS_PRO = [
 const URL_TESTE = 'https://akrgym-pagamentos-staging.akrgym-analisar-refeicao-worker.workers.dev'
 const URL_PRODUCAO = 'https://akrgym-pagamentos.akrgym-analisar-refeicao-worker.workers.dev'
 
-// No site publicado a assinatura só aparece quando for ligada no build.
-export const pagamentosVisiveis = () => import.meta.env.DEV || import.meta.env.VITE_PAGAMENTOS === 'true'
-
 function urlPagamentos() {
   const configurada = String(import.meta.env.VITE_PAGAMENTOS_URL || '').trim().replace(/\/$/, '')
   return configurada || (import.meta.env.DEV ? URL_TESTE : URL_PRODUCAO)
