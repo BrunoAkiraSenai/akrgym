@@ -28,8 +28,29 @@ const dadosDoVendedor = () => ({
   },
 })
 
+// Em produção o Firebase serve /treinos como treinos.html (cleanUrls). No
+// servidor local o Vite não faz isso com as páginas de public/ e devolvia a
+// Inicial; aqui o endereço sem .html passa a abrir a página certa.
+const enderecosLimpos = () => ({
+  name: 'enderecos-limpos',
+  apply: 'serve',
+  configureServer(server) {
+    server.middlewares.use((req, _res, next) => {
+      const [caminho, consulta] = (req.url || '').split('?')
+      if (/^\/[a-z0-9-]+\/?$/i.test(caminho)) {
+        const nome = caminho.replace(/^\/|\/$/g, '')
+        if (existsSync(`public/${nome}.html`) || existsSync(`${nome}.html`)) {
+          req.url = `/${nome}.html${consulta ? `?${consulta}` : ''}`
+        }
+      }
+      next()
+    })
+  },
+})
+
 export default defineConfig(() => ({
     plugins: [
+      enderecosLimpos(),
       react(),
       tailwindcss(),
       dadosDoVendedor(),
