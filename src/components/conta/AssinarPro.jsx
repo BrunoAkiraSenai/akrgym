@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Check, Copy, Loader, QrCode } from 'lucide-react'
+import { Check, Copy, Loader, QrCode, ShieldCheck } from 'lucide-react'
 import { useContaAtual } from '../../context/ContaContext'
 import { PERIODOS_PRO, gerarPix } from '../../utils/pagamentos'
 
@@ -9,7 +9,7 @@ const dataCurta = data => data.toLocaleDateString('pt-BR', { day: '2-digit', mon
 // quando o servidor confirma o pagamento e grava a assinatura.
 export default function AssinarPro() {
   const { plano, expiraEm, ultimoPagamento } = useContaAtual()
-  const [periodo, setPeriodo] = useState('mensal')
+  const [periodo, setPeriodo] = useState('anual')
   const [maior, setMaior] = useState(false)
   const [pix, setPix] = useState(null)
   const [gerando, setGerando] = useState(false)
@@ -67,13 +67,18 @@ export default function AssinarPro() {
               {PERIODOS_PRO.map(opcao => (
                 <label key={opcao.id} className={`pro-opcao${periodo === opcao.id ? ' is-ativa' : ''}`}>
                   <input type="radio" name="periodo-pro" value={opcao.id} checked={periodo === opcao.id} onChange={() => setPeriodo(opcao.id)} />
+                  <span className="pro-opcao-marca" aria-hidden="true" />
+                  <span className="pro-opcao-texto">
+                    <b>{opcao.duracao}</b>
+                    <small>{opcao.porMes}{opcao.economia ? ` · ${opcao.economia}` : ''}</small>
+                  </span>
                   <strong>{opcao.preco}</strong>
-                  <span>{opcao.duracao}</span>
-                  <small>{opcao.detalhe}</small>
+                  {opcao.destaque && <em className="pro-opcao-selo">{opcao.destaque}</em>}
                 </label>
               ))}
             </div>
-            <p className="pro-resumo">{selecionado.preco} por {selecionado.duracao}, pago por Pix. Sem renovação automática. Você pode desistir em até 7 dias e receber o valor de volta.</p>
+            <p className="pro-resumo">{selecionado.preco} por {selecionado.duracao}, pago por Pix. Sem renovação automática: você só paga de novo se quiser.</p>
+            <p className="pro-garantia"><ShieldCheck size={15} aria-hidden="true" /> Garantia de 7 dias: se não gostar, devolvemos o valor.</p>
             <label className="calc-marcar">
               <input type="checkbox" checked={maior} onChange={e => setMaior(e.target.checked)} />
               <span>Tenho 18 anos ou mais e aceito os <a className="link-termos" href="/termos" target="_blank" rel="noopener">Termos</a> e a <a className="link-termos" href="/privacidade" target="_blank" rel="noopener">Privacidade</a></span>

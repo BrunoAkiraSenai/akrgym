@@ -86,6 +86,8 @@ async function guardarAcesso(env, uid, assinatura) {
 
 // ===== Teste grátis =====
 async function comecarTeste(request, env, origin) {
+  // Sem teste grátis desde 01/12/2026: a rota só funciona se TESTE_GRATIS = "true".
+  if (env.TESTE_GRATIS !== 'true') return json({ _erro: 'O teste grátis foi encerrado. Escolha um plano para usar o AkrGym.' }, 410, origin)
   let token
   try { token = await verificarPedido(request, env) } catch (erro) { return json({ _erro: erro.message }, erro.status || 401, origin) }
   if (contaAnonima(token)) return json({ _erro: 'Crie uma conta para começar.', _motivo: 'conta' }, 403, origin)

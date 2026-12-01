@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { signOut } from 'firebase/auth'
-import { Download, Loader, LogOut } from 'lucide-react'
+import { Apple, Download, Dumbbell, Loader, LogOut, TrendingUp } from 'lucide-react'
 import { auth } from '../../firebase'
 import { useUser } from '../../context/UserContext'
 import { useContaAtual } from '../../context/ContaContext'
@@ -26,10 +26,17 @@ export default function SemAcesso() {
     <main className="sem-acesso">
       <header>
         <p className="home-kicker">AkrGym</p>
-        <h1 className="text-2xl font-bold tracking-tight text-white">{temAssinatura ? 'Seu acesso terminou' : 'Assine para começar'}</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-white">{temAssinatura ? 'Seu acesso terminou' : 'Escolha seu plano'}</h1>
         <p>{temAssinatura
           ? 'Seus treinos, sua dieta e suas medidas continuam guardados. Assine para voltar de onde parou.'
-          : 'Escolha um período para usar o AkrGym.'}</p>
+          : 'Treino, dieta e evolução num só lugar, em português.'}</p>
+        {!temAssinatura && (
+          <ul className="sem-acesso-lista">
+            <li><Dumbbell size={16} aria-hidden="true" /> Treino com a carga da última vez à vista</li>
+            <li><Apple size={16} aria-hidden="true" /> Dieta com a tabela TACO e foto da refeição por IA</li>
+            <li><TrendingUp size={16} aria-hidden="true" /> Gráficos de força, peso e medidas</li>
+          </ul>
+        )}
       </header>
       {plano.id === 'gratis' && <AssinarPro />}
       <section className="settings-plan card-premium sem-acesso-dados" aria-labelledby="seus-dados">
