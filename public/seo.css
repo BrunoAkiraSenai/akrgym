@@ -41,9 +41,7 @@ a { color: inherit; }
 .seo-topo { border-bottom: 1px solid var(--border); }
 .seo-header { display: flex; align-items: center; gap: 1.5rem; min-height: 4.6rem; }
 .seo-brand { display: inline-flex; align-items: center; gap: .65rem; flex: none; text-decoration: none; }
-.seo-brand img { display: block; width: 2.75rem; height: auto; }
-.seo-brand span { font-family: var(--display); font-size: 1.35rem; font-weight: 800; letter-spacing: -.03em; color: var(--text); }
-.seo-brand b { color: var(--brand); font-weight: 800; }
+.seo-brand img { display: block; width: auto; height: 1.75rem; }
 .seo-nav { display: flex; flex: 1; justify-content: center; gap: .2rem; font-size: .86rem; font-weight: 600; color: #c6d0cb; }
 .seo-nav a { position: relative; display: inline-flex; align-items: center; gap: .45rem; padding: .55rem .7rem; border-radius: .6rem; text-decoration: none; transition: color .15s, background .15s; }
 .seo-nav a:hover, .seo-nav a:focus-visible { color: var(--text); background: rgba(255, 255, 255, .04); }
@@ -133,8 +131,7 @@ h3 { margin: 0 0 .4rem; font-size: 1.05rem; font-weight: 700; letter-spacing: -.
 /* ===== Rodapé ===== */
 .seo-rodape { margin-top: 2rem; border-top: 1px solid var(--border); background: rgba(0, 0, 0, .25); }
 .seo-footer { display: flex; align-items: center; gap: 1.5rem 2rem; flex-wrap: wrap; min-height: 5rem; padding: 1rem 0; color: var(--muted); font-size: .8rem; }
-.seo-footer .seo-brand img { width: 2.3rem; }
-.seo-footer .seo-brand span { font-size: 1.15rem; }
+.seo-footer .seo-brand img { height: 1.45rem; }
 .seo-footer nav { display: flex; flex-wrap: wrap; gap: .5rem 1.3rem; padding-left: 2rem; border-left: 1px solid var(--border); }
 .seo-footer a { color: var(--muted); text-decoration: none; }
 .seo-footer nav a:hover { color: var(--brand); }
@@ -158,7 +155,7 @@ h3 { margin: 0 0 .4rem; font-size: 1.05rem; font-weight: 700; letter-spacing: -.
 }
 @media (max-width: 680px) {
   .seo-main { padding-top: 2.2rem; }
-  .seo-brand span { font-size: 1.2rem; }
+  .seo-brand img { height: 1.5rem; }
   .seo-cta { min-height: 2.5rem; padding: .45rem .8rem; font-size: .8rem; }
   .seo-cta .seo-ico:first-child { display: none; }
   .seo-grid { grid-template-columns: 1fr; }
