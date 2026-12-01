@@ -22,9 +22,8 @@ export default function StartupSplash({ animated = true, showWaiting = false }) 
     >
       <div className="startup-splash__brand" aria-hidden="true">
         <div className="startup-splash__mark">
-          <img src="/pwa-192x192.png" width="192" height="192" alt="" />
+          <img src="/marca/akrgym.svg" width="279" height="51" alt="" />
         </div>
-        <div className="startup-splash__wordmark">Akr<span>Gym</span></div>
         <p className="startup-splash__tagline">Treino, dieta e evolução</p>
       </div>
 

@@ -14,7 +14,7 @@ const MENU = [
   ['/calculadora', 'calculadora', 'Calculadora'], ['/sobre', 'sobre', 'Sobre'], ['/ajuda', 'ajuda', 'Ajuda'],
 ]
 const icone = (id, classe = '') => `<svg class="seo-ico${classe}" aria-hidden="true"><use href="/marca/icones.svg#${id}"/></svg>`
-const marca = (atual) => `<a class="seo-brand" href="/"${atual === '/' ? ' aria-current="page"' : ''}><img src="/marca/ak.svg" alt="" width="44" height="24"><span>Akr<b>Gym</b></span></a>`
+const marca = (atual) => `<a class="seo-brand" href="/"${atual === '/' ? ' aria-current="page"' : ''}><img src="/marca/akrgym.svg" alt="AkrGym" width="153" height="28"></a>`
 
 function cabecalho(atual) {
   const itens = MENU.map(([href, id, nome]) => `<a href="${href}"${href === atual ? ' aria-current="page"' : ''}>${icone(id)}${nome}</a>`).join('')

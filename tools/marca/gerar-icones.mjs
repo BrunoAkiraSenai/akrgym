@@ -9,6 +9,8 @@ import { PNG } from 'pngjs'
 const FUNDO = '#050807'
 const marca = readFileSync('public/marca/ak.svg', 'utf8')
 const dataUrl = `data:image/svg+xml;base64,${Buffer.from(marca).toString('base64')}`
+// Logo completa (símbolo + nome) para a abertura; os ícones pequenos usam só o símbolo.
+const dataUrlCompleta = `data:image/svg+xml;base64,${readFileSync('public/marca/akrgym.svg').toString('base64')}`
 
 // Ícone quadrado: a marca ocupa ~62% da largura, dentro da zona segura do maskable.
 const icone = (lado, proporcao = 0.62) => `<html><body style="margin:0;width:${lado}px;height:${lado}px;background:${FUNDO};display:grid;place-items:center">
@@ -16,8 +18,7 @@ const icone = (lado, proporcao = 0.62) => `<html><body style="margin:0;width:${l
 
 const splash = (largura, altura) => `<html><body style="margin:0;width:${largura}px;height:${altura}px;background:
   radial-gradient(circle at 50% 38%, rgba(40,215,155,.16), transparent 55%), ${FUNDO};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:70px;font-family:Archivo,Arial,sans-serif">
-  <img src="${dataUrl}" style="width:${Math.round(largura * 0.42)}px">
-  <div style="font-size:${Math.round(largura * 0.085)}px;font-weight:800;letter-spacing:-.03em;color:#fff">Akr<span style="color:#28d79b">Gym</span></div>
+  <img src="${dataUrlCompleta}" style="width:${Math.round(largura * 0.66)}px">
 </body></html>`
 
 const navegador = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' })
