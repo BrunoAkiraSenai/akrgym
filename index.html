@@ -55,33 +55,56 @@
     </script>
   </head>
   <body>
-    <header class="seo-shell seo-header">
-      <a class="seo-brand" href="/" aria-current="page">AkrGym</a>
-      <nav class="seo-nav" aria-label="Conteúdo do AkrGym"><a href="/calculadora">Calculadora</a><a href="/treinos">Treinos</a><a href="/dieta">Dieta</a><a href="/progresso">Evolução</a><a href="/sobre">Sobre</a><a href="/ajuda">Ajuda</a><a href="/app">Abrir app</a></nav>
+    <header class="seo-topo">
+      <div class="seo-shell seo-header">
+        <a class="seo-brand" href="/" aria-current="page"><img src="/marca/ak.svg" alt="" width="44" height="24"><span>Akr<b>Gym</b></span></a>
+        <nav class="seo-nav" aria-label="Conteúdo do AkrGym"><a href="/treinos"><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#treino"/></svg>Treinos</a><a href="/dieta"><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#dieta"/></svg>Dieta</a><a href="/progresso"><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#evolucao"/></svg>Evolução</a><a href="/calculadora"><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#calculadora"/></svg>Calculadora</a><a href="/sobre"><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#sobre"/></svg>Sobre</a><a href="/ajuda"><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#ajuda"/></svg>Ajuda</a></nav>
+        <a class="seo-button seo-cta" href="/app"><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#celular"/></svg>Abrir app<svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#seta"/></svg></a>
+      </div>
     </header>
     <main class="seo-shell seo-main">
-      <p class="seo-kicker">App de treino e dieta</p>
-      <h1>AkrGym: treinos, dieta e evolução em um só lugar.</h1>
-      <p class="seo-lead">Registre séries, cargas e repetições, organize suas refeições com macronutrientes e acompanhe a constância da sua rotina sem planilhas espalhadas.</p>
-      <div class="seo-actions"><a class="seo-button" href="/app">Abrir o AkrGym</a><a class="seo-button seo-button-secondary" href="/calculadora">Calcular calorias e macros</a></div>
+      <div class="seo-hero">
+        <div>
+          <p class="seo-kicker">App de treino e dieta</p>
+          <h1>AkrGym: treinos, dieta e evolução em um só <span class="destaque">lugar.</span></h1>
+          <p class="seo-lead">Registre séries, cargas e repetições, organize suas refeições com macronutrientes e acompanhe a constância da sua rotina sem planilhas espalhadas.</p>
+          <div class="seo-actions"><a class="seo-button" href="/app"><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#play"/></svg>Abrir o AkrGym</a><a class="seo-button seo-button-secondary" href="/calculadora"><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#calculadora"/></svg>Calcular calorias e macros</a></div>
+        </div>
+        <div class="seo-hero-visual">
+          <img class="seo-hero-foto" src="/marca/atleta.webp" width="1374" height="1145" alt="" fetchpriority="high">
+          <div class="seo-painel" role="img" aria-label="Exemplo do painel do AkrGym: quatro treinos feitos na semana e a carga subindo">
+            <div class="seo-painel-linha">
+              <span class="seo-painel-ok"><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#check"/></svg></span>
+              <div><p class="seo-painel-titulo">Consistência semanal</p><div class="seo-painel-dias"><i><svg class="seo-ico"><use href="/marca/icones.svg#check"/></svg></i><i><svg class="seo-ico"><use href="/marca/icones.svg#check"/></svg></i><i><svg class="seo-ico"><use href="/marca/icones.svg#check"/></svg></i><i><svg class="seo-ico"><use href="/marca/icones.svg#check"/></svg></i><i class="vazio"></i></div></div>
+            </div>
+            <hr>
+            <p class="seo-painel-titulo seo-painel-linha"><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#evolucao"/></svg>Evolução de força</p>
+            <svg class="seo-painel-grafico" viewBox="0 0 220 64" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="seo-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#28d79b" stop-opacity=".35"/><stop offset="1" stop-color="#28d79b" stop-opacity="0"/></linearGradient></defs><path d="M4 58 L48 48 L92 40 L136 30 L180 20 L216 6 L216 64 L4 64 Z" fill="url(#seo-area)"/><polyline points="4,58 48,48 92,40 136,30 180,20 216,6" fill="none" stroke="#28d79b" stroke-width="2.5"/><g fill="#28d79b"><circle cx="4" cy="58" r="3.5"/><circle cx="48" cy="48" r="3.5"/><circle cx="92" cy="40" r="3.5"/><circle cx="136" cy="30" r="3.5"/><circle cx="180" cy="20" r="3.5"/><circle cx="216" cy="6" r="3.5"/></g></svg>
+            <hr>
+            <div class="seo-painel-linha seo-painel-treino"><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#treino"/></svg><div><strong>Último treino</strong><small>Hoje · Superior</small></div><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#avancar"/></svg></div>
+          </div>
+        </div>
+      </div>
 
       <section class="seo-section" aria-labelledby="recursos">
-        <h2 id="recursos">O que o AkrGym faz</h2>
+        <h2 id="recursos">O que o AkrGym <span class="destaque">faz</span></h2>
         <p class="seo-section-intro">Três áreas que conversam entre si: o treino que você fez, o que você comeu e o que mudou ao longo das semanas.</p>
         <div class="seo-grid">
-          <article class="seo-card"><h3><a href="/treinos">Treino com histórico</a></h3><p>Monte divisões como upper, lower ou full body, registre a série principal de cada exercício e veja a carga da última vez antes de começar.</p></article>
-          <article class="seo-card"><h3><a href="/dieta">Dieta com a tabela TACO</a></h3><p>Marque as refeições do plano e descreva o que comeu fora dele: a conta usa os valores da Tabela Brasileira de Composição de Alimentos, item por item.</p></article>
-          <article class="seo-card"><h3><a href="/progresso">Evolução e constância</a></h3><p>Acompanhe semanas na meta de treinos, recordes de carga por exercício e medidas corporais em gráficos simples.</p></article>
+          <article class="seo-card"><span class="seo-card-ico"><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#treino"/></svg></span><div><h3><a href="/treinos">Treino com histórico</a></h3><p>Monte divisões como upper, lower ou full body, registre a série principal de cada exercício e veja a carga da última vez antes de começar.</p></div></article>
+          <article class="seo-card"><span class="seo-card-ico"><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#maca"/></svg></span><div><h3><a href="/dieta">Dieta com a tabela TACO</a></h3><p>Marque as refeições do plano e descreva o que comeu fora dele: a conta usa os valores da Tabela Brasileira de Composição de Alimentos, item por item.</p></div></article>
+          <article class="seo-card"><span class="seo-card-ico"><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#evolucao"/></svg></span><div><h3><a href="/progresso">Evolução e constância</a></h3><p>Acompanhe semanas na meta de treinos, recordes de carga por exercício e medidas corporais em gráficos simples.</p></div></article>
         </div>
       </section>
 
       <section class="seo-section" aria-labelledby="como-funciona">
         <h2 id="como-funciona">Como começar</h2>
-        <ul class="seo-list">
-          <li><strong>1. Monte seu plano:</strong> crie as divisões de treino e as refeições do dia, ou parta de uma sugestão inicial.</li>
-          <li><strong>2. Registre no dia a dia:</strong> anote cargas e repetições no treino e confirme as refeições feitas.</li>
-          <li><strong>3. Acompanhe:</strong> veja quantas semanas você cumpriu a meta e como cada exercício evoluiu.</li>
-        </ul>
+        <ol class="seo-passos">
+          <li><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#config"/></svg><div><strong>1. Monte seu plano</strong><span>Crie as divisões de treino e as refeições do dia, ou parta de uma sugestão inicial.</span></div></li>
+          <li class="seo-seta" aria-hidden="true"><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#avancar"/></svg></li>
+          <li><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#registro"/></svg><div><strong>2. Registre no dia a dia</strong><span>Anote cargas e repetições no treino e confirme as refeições feitas.</span></div></li>
+          <li class="seo-seta" aria-hidden="true"><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#avancar"/></svg></li>
+          <li><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#evolucao"/></svg><div><strong>3. Acompanhe</strong><span>Veja quantas semanas você cumpriu a meta e como cada exercício evoluiu.</span></div></li>
+        </ol>
       </section>
 
       <section class="seo-section" aria-labelledby="amigos">
@@ -90,10 +113,17 @@
       </section>
 
       <section class="seo-section seo-note" aria-labelledby="responsabilidade">
-        <h2 id="responsabilidade">Ferramenta de acompanhamento</h2>
+        <h2 id="responsabilidade"><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#escudo"/></svg>Ferramenta de acompanhamento</h2>
         <p>O AkrGym organiza os seus registros. Ele não substitui a orientação de profissionais de educação física e nutrição. Dúvidas sobre o uso estão na <a href="/ajuda">página de ajuda</a>.</p>
       </section>
     </main>
-    <footer class="seo-shell seo-footer"><span>AkrGym — treino, dieta e evolução em um só lugar. Valores nutricionais: TACO (NEPA/UNICAMP, 4ª ed.).</span><nav aria-label="Links do rodapé"><a href="/app">Abrir aplicativo</a><a href="/treinos">Treinos</a><a href="/dieta">Dieta</a><a href="/progresso">Evolução</a><a href="/sobre">Sobre</a><a href="/ajuda">Ajuda</a><a href="/termos">Termos</a><a href="/privacidade">Privacidade</a></nav></footer>
+    <footer class="seo-rodape">
+      <div class="seo-shell seo-footer">
+        <a class="seo-brand" href="/" aria-current="page"><img src="/marca/ak.svg" alt="" width="44" height="24"><span>Akr<b>Gym</b></span></a>
+        <nav aria-label="Links do rodapé"><a href="/app">Abrir aplicativo</a><a href="/treinos">Treinos</a><a href="/dieta">Dieta</a><a href="/progresso">Evolução</a><a href="/sobre">Sobre</a><a href="/ajuda">Ajuda</a><a href="/termos">Termos</a><a href="/privacidade">Privacidade</a></nav>
+        <p class="seo-lema">Evolua sem limites</p>
+      </div>
+      <p class="seo-shell seo-fonte">Valores nutricionais: TACO (NEPA/UNICAMP, 4ª ed.).</p>
+    </footer>
   </body>
 </html>

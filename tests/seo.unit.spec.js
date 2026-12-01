@@ -35,7 +35,7 @@ test('home publica metadados canônicos e dados estruturados válidos', () => {
   for (const page of ['/sobre', '/ajuda', '/app']) assert.match(html, new RegExp(`href="${page}"`))
   // A home é HTML de verdade: o Google lê o conteúdo sem depender do app carregar.
   assert.doesNotMatch(html, /src="\/src\/main\.jsx"/)
-  assert.match(html, /<h1>[^<]+<\/h1>/)
+  assert.match(html, /<h1>[^<]+(?:<span class="destaque">[^<]+<\/span>)?<\/h1>/)
   // Quem já usa o app vai direto para /app.
   assert.match(html, /location\.replace\('\/app'/)
 })
@@ -78,7 +78,7 @@ test('páginas públicas têm canonical, navegação interna e JSON-LD válido',
     assert.match(html, new RegExp(`<link rel="canonical" href="https://akrgym\\.com/${page}"`))
     assert.match(html, /<link rel="icon" type="image\/png" sizes="192x192" href="\/pwa-192x192\.png" \/>/)
     assert.match(html, /<meta name="robots" content="index, follow/)
-    assert.match(html, /<h1>[^<]+<\/h1>/)
+    assert.match(html, /<h1>[^<]+(?:<span class="destaque">[^<]+<\/span>)?<\/h1>/)
     assert.match(html, /href="\/ajuda"/)
     assert.match(html, /href="\/sobre"/)
     assert.match(html, /href="\/app"/)

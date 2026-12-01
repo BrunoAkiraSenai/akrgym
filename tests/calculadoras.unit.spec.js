@@ -56,7 +56,7 @@ test('a página pública calcula sem enviar dados', () => {
   const html = readFileSync(new URL('../calculadora.html', import.meta.url), 'utf8')
   const script = readFileSync(new URL('../src/calculadoraPagina.js', import.meta.url), 'utf8')
   assert.match(html, /<link rel="canonical" href="https:\/\/akrgym\.com\/calculadora" \/>/)
-  assert.match(html, /<h1>[^<]+<\/h1>/)
+  assert.match(html, /<h1>[^<]+(?:<span class="destaque">[^<]+<\/span>)?<\/h1>/)
   assert.doesNotMatch(script, /fetch\(|firebase|sendBeacon/)
   const titulo = html.match(/<title>([^<]+)<\/title>/)[1]
   const descricao = html.match(/<meta name="description" content="([^"]+)"/)[1]

@@ -34,36 +34,69 @@
     </script>
   </head>
   <body>
-    <header class="seo-shell seo-header">
-      <a class="seo-brand" href="/">AkrGym</a>
-      <nav class="seo-nav" aria-label="Conteúdo do AkrGym"><a href="/calculadora">Calculadora</a><a href="/treinos">Treinos</a><a href="/dieta">Dieta</a><a href="/progresso">Evolução</a><a href="/sobre">Sobre</a><a href="/ajuda">Ajuda</a><a href="/app">Abrir app</a></nav>
+    <header class="seo-topo">
+      <div class="seo-shell seo-header">
+        <a class="seo-brand" href="/"><img src="/marca/ak.svg" alt="" width="44" height="24"><span>Akr<b>Gym</b></span></a>
+        <nav class="seo-nav" aria-label="Conteúdo do AkrGym"><a href="/treinos" aria-current="page"><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#treino"/></svg>Treinos</a><a href="/dieta"><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#dieta"/></svg>Dieta</a><a href="/progresso"><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#evolucao"/></svg>Evolução</a><a href="/calculadora"><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#calculadora"/></svg>Calculadora</a><a href="/sobre"><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#sobre"/></svg>Sobre</a><a href="/ajuda"><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#ajuda"/></svg>Ajuda</a></nav>
+        <a class="seo-button seo-cta" href="/app"><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#celular"/></svg>Abrir app<svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#seta"/></svg></a>
+      </div>
     </header>
     <main class="seo-shell seo-main">
-      <p class="seo-kicker">Treino de academia</p>
-      <h1>Treine com mais clareza e acompanhe sua progressão.</h1>
-      <p class="seo-lead">O AkrGym ajuda você a organizar sua rotina de treino, registrar séries, repetições e cargas e enxergar a consistência que existe entre uma sessão e outra.</p>
-      <div class="seo-actions"><a class="seo-button" href="/app">Começar no AkrGym</a><a class="seo-button seo-button-secondary" href="/progresso">Ver como acompanhar a evolução</a></div>
+      <div class="seo-hero">
+        <div>
+          <p class="seo-kicker">Seu treino, sua evolução</p>
+          <h1>Treine com mais clareza e acompanhe sua <span class="destaque">progressão.</span></h1>
+          <p class="seo-lead">O AkrGym ajuda você a organizar sua rotina de treino, registrar séries, repetições e cargas e enxergar a consistência que existe entre uma sessão e outra.</p>
+          <div class="seo-actions"><a class="seo-button" href="/app"><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#play"/></svg>Começar no AkrGym</a><a class="seo-button seo-button-secondary" href="/progresso"><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#grafico"/></svg>Ver como acompanhar a evolução</a></div>
+        </div>
+        <div class="seo-hero-visual">
+          <img class="seo-hero-foto" src="/marca/atleta.webp" width="1374" height="1145" alt="" fetchpriority="high">
+          <div class="seo-painel" role="img" aria-label="Exemplo do painel do AkrGym: quatro treinos feitos na semana e a carga subindo">
+            <div class="seo-painel-linha">
+              <span class="seo-painel-ok"><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#check"/></svg></span>
+              <div><p class="seo-painel-titulo">Consistência semanal</p><div class="seo-painel-dias"><i><svg class="seo-ico"><use href="/marca/icones.svg#check"/></svg></i><i><svg class="seo-ico"><use href="/marca/icones.svg#check"/></svg></i><i><svg class="seo-ico"><use href="/marca/icones.svg#check"/></svg></i><i><svg class="seo-ico"><use href="/marca/icones.svg#check"/></svg></i><i class="vazio"></i></div></div>
+            </div>
+            <hr>
+            <p class="seo-painel-titulo seo-painel-linha"><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#evolucao"/></svg>Evolução de força</p>
+            <svg class="seo-painel-grafico" viewBox="0 0 220 64" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="seo-area" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#28d79b" stop-opacity=".35"/><stop offset="1" stop-color="#28d79b" stop-opacity="0"/></linearGradient></defs><path d="M4 58 L48 48 L92 40 L136 30 L180 20 L216 6 L216 64 L4 64 Z" fill="url(#seo-area)"/><polyline points="4,58 48,48 92,40 136,30 180,20 216,6" fill="none" stroke="#28d79b" stroke-width="2.5"/><g fill="#28d79b"><circle cx="4" cy="58" r="3.5"/><circle cx="48" cy="48" r="3.5"/><circle cx="92" cy="40" r="3.5"/><circle cx="136" cy="30" r="3.5"/><circle cx="180" cy="20" r="3.5"/><circle cx="216" cy="6" r="3.5"/></g></svg>
+            <hr>
+            <div class="seo-painel-linha seo-painel-treino"><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#treino"/></svg><div><strong>Último treino</strong><small>Hoje · Superior</small></div><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#avancar"/></svg></div>
+          </div>
+        </div>
+      </div>
 
       <section class="seo-section" aria-labelledby="treino-organizado">
-        <h2 id="treino-organizado">Uma rotina de treino organizada</h2>
+        <h2 id="treino-organizado">Uma rotina de treino <span class="destaque">organizada</span></h2>
         <p class="seo-section-intro">Você pode estruturar divisões de treino de acordo com seu objetivo e seu nível de experiência, mantendo cada exercício no lugar certo para consultar quando estiver treinando.</p>
         <div class="seo-grid">
-          <article class="seo-card"><h3>Divisões flexíveis</h3><p>Monte rotinas upper, lower, full body ou outras divisões personalizadas para sua semana.</p></article>
-          <article class="seo-card"><h3>Séries e repetições</h3><p>Registre o que foi feito em cada exercício e mantenha uma referência para a próxima sessão.</p></article>
-          <article class="seo-card"><h3>Cargas no histórico</h3><p>Compare sessões anteriores e perceba tendências de volume e desempenho sem depender da memória.</p></article>
+          <article class="seo-card"><span class="seo-card-ico"><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#grade"/></svg></span><div><h3>Divisões flexíveis</h3><p>Monte rotinas upper, lower, full body ou outras divisões personalizadas para sua semana.</p></div></article>
+          <article class="seo-card"><span class="seo-card-ico"><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#repetir"/></svg></span><div><h3>Séries e repetições</h3><p>Registre o que foi feito em cada exercício e mantenha uma referência para a próxima sessão.</p></div></article>
+          <article class="seo-card"><span class="seo-card-ico"><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#historico"/></svg></span><div><h3>Cargas no histórico</h3><p>Compare sessões anteriores e perceba tendências de volume e desempenho sem depender da memória.</p></div></article>
         </div>
       </section>
 
       <section class="seo-section" aria-labelledby="como-funciona">
         <h2 id="como-funciona">Como usar o AkrGym no treino</h2>
-        <ul class="seo-list"><li><strong>1. Configure:</strong> escolha seu nível e organize as divisões da sua rotina.</li><li><strong>2. Registre:</strong> durante a sessão, anote cargas e repetições realizadas.</li><li><strong>3. Revise:</strong> use o histórico para tomar decisões mais conscientes sobre sua progressão.</li></ul>
+        <ol class="seo-passos">
+          <li><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#config"/></svg><div><strong>1. Configure</strong><span>Escolha seu nível e organize as divisões da sua rotina.</span></div></li>
+          <li class="seo-seta" aria-hidden="true"><svg class="seo-ico"><use href="/marca/icones.svg#avancar"/></svg></li>
+          <li><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#registro"/></svg><div><strong>2. Registre</strong><span>Durante a sessão, anote cargas e repetições realizadas.</span></div></li>
+          <li class="seo-seta" aria-hidden="true"><svg class="seo-ico"><use href="/marca/icones.svg#avancar"/></svg></li>
+          <li><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#evolucao"/></svg><div><strong>3. Revise</strong><span>Use o histórico para tomar decisões mais conscientes sobre sua progressão.</span></div></li>
+        </ol>
       </section>
 
       <section class="seo-section seo-note" aria-labelledby="responsabilidade">
-        <h2 id="responsabilidade">Treino responsável</h2>
+        <h2 id="responsabilidade"><svg class="seo-ico" aria-hidden="true"><use href="/marca/icones.svg#escudo"/></svg>Treino responsável</h2>
         <p>O AkrGym é uma ferramenta de registro e acompanhamento. Ajustes de treino devem respeitar sua experiência, recuperação e orientação de um profissional de educação física quando necessário.</p>
       </section>
     </main>
-    <footer class="seo-shell seo-footer"><span>AkrGym — treino, dieta e evolução em um só lugar.</span><nav aria-label="Links do rodapé"><a href="/app">Abrir aplicativo</a><a href="/dieta">Organização da dieta</a><a href="/progresso">Acompanhar evolução</a><a href="/sobre">Sobre o AkrGym</a><a href="/ajuda">Ajuda</a><a href="/termos">Termos</a><a href="/privacidade">Privacidade</a></nav></footer>
+    <footer class="seo-rodape">
+      <div class="seo-shell seo-footer">
+        <a class="seo-brand" href="/"><img src="/marca/ak.svg" alt="" width="44" height="24"><span>Akr<b>Gym</b></span></a>
+        <nav aria-label="Links do rodapé"><a href="/app">Abrir aplicativo</a><a href="/treinos">Treinos</a><a href="/dieta">Dieta</a><a href="/progresso">Evolução</a><a href="/sobre">Sobre</a><a href="/ajuda">Ajuda</a><a href="/termos">Termos</a><a href="/privacidade">Privacidade</a></nav>
+        <p class="seo-lema">Evolua sem limites</p>
+      </div>
+    </footer>
   </body>
 </html>

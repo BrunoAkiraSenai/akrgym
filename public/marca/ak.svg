@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="110 335 990 532" role="img" aria-label="AkrGym">
+  <defs>
+    <mask id="ak-fenda" maskUnits="userSpaceOnUse" x="110" y="335" width="990" height="532">
+      <rect x="110" y="335" width="990" height="532" fill="#fff"/>
+      <path d="M672 646 L896 422 L960 422" fill="none" stroke="#000" stroke-width="14"/>
+    </mask>
+  </defs>
+  <path fill="#fff" fill-rule="evenodd" d="M117 845 L574 342 L682 342 L682 860 L580 860 L580 715 L370 715 L250 845 Z M440 631 L580 478 L580 631 Z"/>
+  <path fill="#fff" d="M720 655 L745 631 L862 631 L1092 860 L930 860 Z"/>
+  <path fill="#28d79b" mask="url(#ak-fenda)" d="M682 508 L853 342 L1080 342 L1080 556 L1012 556 L1012 484 L862 631 L682 631 Z"/>
+</svg>

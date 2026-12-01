@@ -311,10 +311,8 @@ export default function Login({ onVoltar }) {
     <div className="login-page flex flex-col items-center justify-center h-full px-6" style={{ backgroundColor: 'var(--bg-deep)' }}>
       <div className="w-full max-w-sm space-y-6">
         <div className="text-center space-y-2">
-          <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mx-auto">
-            <img src="/pwa-192x192.png" width="48" height="48" alt="" />
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-white">AkrGym</h1>
+          <img src="/marca/ak.svg" width="88" height="47" alt="" className="mx-auto" />
+          <h1 className="marca-nome text-3xl">Akr<span>Gym</span></h1>
           <p className="text-neutral-500 text-sm">
             {modo === 'entrar' ? 'Entre na sua conta' : modo === 'recuperar' ? 'Recupere o acesso à sua conta' : 'Crie sua conta'}
           </p>

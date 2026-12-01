@@ -288,7 +288,7 @@ export default function OnboardingWizard({ onComplete }) {
     return (
       <div className="onb-tela">
         <header className="onb-topo">
-          <span className="onb-icone" aria-hidden="true"><Dumbbell size={28} /></span>
+          <img className="onb-logo" src="/marca/ak.svg" width="67" height="36" alt="" />
           <div className="min-w-0">
             <h1>Bem-vindo ao <span>AkrGym</span>!</h1>
             <p>Conte sobre você para as metas serem do seu tamanho.</p>
