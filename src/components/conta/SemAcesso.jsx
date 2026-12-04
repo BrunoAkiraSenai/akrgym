@@ -33,7 +33,7 @@ export default function SemAcesso() {
         {!temAssinatura && (
           <ul className="sem-acesso-lista">
             <li><Dumbbell size={16} aria-hidden="true" /> Treino com a carga da última vez à vista</li>
-            <li><Apple size={16} aria-hidden="true" /> Dieta com a tabela TACO e foto da refeição por IA</li>
+            <li><Apple size={16} aria-hidden="true" /> Escreva o que comeu: a IA separa os alimentos e a tabela TACO faz a conta</li>
             <li><TrendingUp size={16} aria-hidden="true" /> Gráficos de força, peso e medidas</li>
           </ul>
         )}
