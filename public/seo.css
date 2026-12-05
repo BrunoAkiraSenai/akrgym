@@ -86,6 +86,22 @@ h3 { margin: 0 0 .4rem; font-size: 1.05rem; font-weight: 700; letter-spacing: -.
 .seo-card-ico { display: grid; place-items: center; flex: none; width: 2.6rem; height: 2.6rem; border-radius: .75rem; background: var(--brand-soft); color: var(--brand); }
 .seo-card-ico .seo-ico { width: 1.35rem; height: 1.35rem; }
 
+/* Demonstração: gravação ou tela do app ao lado da explicação, alternando o lado. */
+.seo-demos { display: grid; gap: 1rem; margin-top: 1.6rem; }
+.seo-demo { display: grid; grid-template-columns: 17rem minmax(0, 1fr); align-items: center; gap: 2.5rem; padding: 1.5rem; border: 1px solid var(--border); border-radius: 1.2rem; background: var(--surface); }
+.seo-demo:nth-child(even) { grid-template-columns: minmax(0, 1fr) 17rem; }
+.seo-demo:nth-child(even) > .seo-demo-midia { order: 2; }
+.seo-demo-midia { display: block; width: 100%; height: auto; border: 1px solid var(--border-brand); border-radius: 1.1rem; background: #000; }
+.seo-demo h3 { font-size: 1.35rem; }
+.seo-demo p { margin: 0 0 .8rem; }
+.seo-demo ul { display: grid; gap: .4rem; margin: 0; padding-left: 1.1rem; color: var(--muted); font-size: .9rem; }
+.seo-demo li::marker { color: var(--brand); }
+@media (max-width: 680px) {
+  .seo-demo, .seo-demo:nth-child(even) { grid-template-columns: minmax(0, 1fr); gap: 1.2rem; padding: 1.1rem; }
+  .seo-demo:nth-child(even) > .seo-demo-midia { order: 0; }
+  .seo-demo-midia { max-width: 18rem; margin-inline: auto; }
+}
+
 /* Passos numerados: lista simples (seo-list) ou em linha com ícones (seo-passos). */
 .seo-list { display: grid; gap: .7rem; margin: 1.4rem 0 0; padding: 0; list-style: none; }
 .seo-list li { padding: 1rem 1.15rem; border: 1px solid var(--border); border-left: 3px solid var(--brand); border-radius: .85rem; background: var(--surface); color: var(--muted); }
@@ -109,7 +125,7 @@ h3 { margin: 0 0 .4rem; font-size: 1.05rem; font-weight: 700; letter-spacing: -.
 /* ===== Topo das páginas principais: texto + foto + painel ===== */
 .seo-hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); align-items: center; gap: 2rem; }
 .seo-hero-visual { position: relative; min-height: 30rem; }
-.seo-hero-visual::before { content: ''; position: absolute; inset: 8% -10% 0 6%; background: radial-gradient(circle at 45% 45%, rgba(var(--brand-rgb), .22), transparent 62%); filter: blur(8px); }
+.seo-hero-visual::before { content: ''; position: absolute; inset: 8% 0 0 6%; background: radial-gradient(circle at 45% 45%, rgba(var(--brand-rgb), .22), transparent 62%); filter: blur(8px); }
 .seo-hero-foto { position: absolute; right: 10%; bottom: 0; width: min(112%, 37rem); height: auto; -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent); mask-image: linear-gradient(to bottom, #000 78%, transparent); }
 .seo-painel { position: absolute; right: -6%; bottom: 4%; width: 17.5rem; padding: 1.1rem; border: 1px solid var(--border-brand); border-radius: 1.1rem; background: rgba(8, 14, 12, .82); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 20px 60px rgba(0, 0, 0, .55); font-size: .78rem; }
 .seo-hero-visual:not(:has(.seo-hero-foto)) .seo-painel { left: 50%; right: auto; top: 50%; transform: translate(-50%, -50%) rotate(-2deg); width: 19rem; }
