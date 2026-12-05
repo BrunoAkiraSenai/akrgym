@@ -2083,11 +2083,21 @@ button.home-next:focus-visible { outline: 2px solid var(--brand-bright); outline
 
 /* ===== Assinatura Pro ===== */
 .pro-card { flex-direction: column; }
-.pro-opcoes { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin: 0.75rem 0 0.25rem; }
-.pro-opcao { position: relative; display: flex; flex-direction: column; gap: 0.1rem; border: 1px solid var(--border-subtle); border-radius: 0.8rem; padding: 0.7rem; cursor: pointer; color: var(--text-secondary); font-size: 0.72rem; }
+.pro-opcoes { display: grid; gap: 0.5rem; margin: 0.9rem 0 0.4rem; }
+.pro-opcao { position: relative; display: flex; align-items: center; gap: 0.7rem; border: 1px solid var(--border-subtle); border-radius: 0.8rem; padding: 0.8rem 0.85rem; cursor: pointer; color: var(--text-secondary); font-size: 0.72rem; }
 .pro-opcao input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
-.pro-opcao strong { color: var(--text-primary); font-size: 1rem; }
+.pro-opcao-marca { flex: none; width: 1.1rem; height: 1.1rem; border: 2px solid var(--border-subtle); border-radius: 50%; }
+.pro-opcao.is-ativa .pro-opcao-marca { border-color: rgb(var(--brand-rgb)); background: radial-gradient(circle, rgb(var(--brand-rgb)) 0 45%, transparent 50%); }
+.pro-opcao-texto { display: grid; gap: 0.1rem; min-width: 0; flex: 1; }
+.pro-opcao-texto b { color: var(--text-primary); font-size: 0.85rem; }
+.pro-opcao strong { color: var(--text-primary); font-size: 1.05rem; }
+.pro-opcao-selo { position: absolute; top: -0.55rem; right: 0.8rem; padding: 0.1rem 0.5rem; border-radius: 999px; border: 1px solid rgb(var(--brand-rgb)); background: var(--bg-deep); color: var(--text-primary); font-size: 0.64rem; font-style: normal; font-weight: 800; letter-spacing: 0.02em; }
 .pro-opcao.is-ativa { border-color: rgba(var(--brand-rgb), 0.6); background: rgba(var(--brand-rgb), 0.08); }
+.pro-garantia { display: flex; align-items: center; gap: 0.45rem; margin: 0.2rem 0 0.6rem; color: var(--text-primary); font-size: 0.75rem; font-weight: 600; }
+.pro-garantia svg { flex: none; color: rgb(var(--brand-rgb)); }
+.sem-acesso-lista { display: grid; gap: 0.5rem; margin: 0.9rem 0 0; padding: 0; list-style: none; color: var(--text-secondary); font-size: 0.85rem; }
+.sem-acesso-lista li { display: flex; align-items: center; gap: 0.6rem; }
+.sem-acesso-lista svg { flex: none; color: rgb(var(--brand-rgb)); }
 .pro-opcao:focus-within { outline: 2px solid rgb(var(--brand-rgb)); outline-offset: 2px; }
 .pro-pix { display: flex; flex-direction: column; align-items: flex-start; gap: 0.6rem; margin-top: 0.75rem; }
 .pro-pix img { border-radius: 0.6rem; background: #fff; padding: 0.4rem; }

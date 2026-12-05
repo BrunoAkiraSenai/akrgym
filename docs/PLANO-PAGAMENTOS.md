@@ -3,7 +3,7 @@
 Data: 2026-11-29. Estado: **proposta, aguardando decisões de Bruno**. Nada implementado.
 Fontes lidas por um agente de pesquisa; parte só pelo trecho da busca. Conferir taxas no painel antes de ligar.
 
-**Preço em vigor (2026-11-29): R$ 15,00 por 30 dias e R$ 119,90 por 12 meses**, com o Gemini no plano gratuito por enquanto. A tabela abaixo foi calculada com R$ 14,90.
+**Preço em vigor (2026-12-01): R$ 9,99 por 30 dias, R$ 54,90 por 6 meses e R$ 89,90 por 12 meses, sem teste grátis (garantia de 7 dias)**, com o Gemini no plano gratuito por enquanto. A tabela abaixo foi calculada com R$ 14,90.
 
 ## Restrições
 

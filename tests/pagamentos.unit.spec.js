@@ -19,25 +19,40 @@ test('referência guarda pessoa e período e recusa formatos estranhos', () => {
   assert.throws(() => criarReferencia('mensal', 'uid com espaço', 'a1b2c3d4e5'))
 })
 
+test('tabela de preços: mensal 9,99, 6 meses 54,90 e anual 89,90, em dias certos', () => {
+  assert.deepEqual(Object.fromEntries(Object.entries(PERIODOS).map(([id, p]) => [id, [p.valor, p.dias]])), {
+    mensal: ['9.99', 30], semestral: ['54.90', 180], anual: ['89.90', 365],
+  })
+  assert.deepEqual(lerReferencia(criarReferencia('semestral', 'uid1', 'a1b2c3d4e5')), { periodo: 'semestral', uid: 'uid1' })
+  const seis = aplicarPagamento(null, { id: 'ORD6', periodo: 'semestral', valor: '54.90' }, agora)
+  assert.equal(seis.expiraEm.getTime(), agora.getTime() + 180 * DIA)
+})
+
+test('sem teste grátis: a rota /teste responde 410 e não cria assinatura', async () => {
+  const resposta = await worker.fetch(new Request('https://x.test/teste', { method: 'POST', headers: { Origin: 'https://akrgym.com' } }), {})
+  assert.equal(resposta.status, 410)
+  assert.match((await resposta.json())._erro, /encerrado/)
+})
+
 test('pagamento dá 30 dias; renovar antes de vencer soma ao que falta', () => {
-  const primeira = aplicarPagamento(null, { id: 'ORD1', periodo: 'mensal', valor: '15.00' }, agora)
+  const primeira = aplicarPagamento(null, { id: 'ORD1', periodo: 'mensal', valor: '9.99' }, agora)
   assert.equal(primeira.status, 'ativa')
   assert.equal(primeira.expiraEm.getTime(), agora.getTime() + 30 * DIA)
   const depois = new Date(agora.getTime() + 10 * DIA)
-  const renovada = aplicarPagamento(primeira, { id: 'ORD2', periodo: 'anual', valor: '119.90' }, depois)
+  const renovada = aplicarPagamento(primeira, { id: 'ORD2', periodo: 'anual', valor: '89.90' }, depois)
   assert.equal(renovada.expiraEm.getTime(), agora.getTime() + (30 + 365) * DIA)
   assert.deepEqual(renovada.pedidos.map(p => p.id), ['ORD2', 'ORD1'])
 })
 
 test('aviso repetido não dá dias a mais; assinatura vencida conta a partir de hoje', () => {
-  const ativa = aplicarPagamento(null, { id: 'ORD1', periodo: 'mensal', valor: '15.00' }, agora)
-  assert.equal(aplicarPagamento(ativa, { id: 'ORD1', periodo: 'mensal', valor: '15.00' }, agora), null)
+  const ativa = aplicarPagamento(null, { id: 'ORD1', periodo: 'mensal', valor: '9.99' }, agora)
+  assert.equal(aplicarPagamento(ativa, { id: 'ORD1', periodo: 'mensal', valor: '9.99' }, agora), null)
   const muitoDepois = new Date(agora.getTime() + 90 * DIA)
-  assert.equal(aplicarPagamento(ativa, { id: 'ORD9', periodo: 'mensal', valor: '15.00' }, muitoDepois).expiraEm.getTime(), muitoDepois.getTime() + 30 * DIA)
+  assert.equal(aplicarPagamento(ativa, { id: 'ORD9', periodo: 'mensal', valor: '9.99' }, muitoDepois).expiraEm.getTime(), muitoDepois.getTime() + 30 * DIA)
 })
 
 test('estorno tira os dias daquele pedido uma vez só', () => {
-  const ativa = aplicarPagamento(null, { id: 'ORD1', periodo: 'mensal', valor: '15.00' }, agora)
+  const ativa = aplicarPagamento(null, { id: 'ORD1', periodo: 'mensal', valor: '9.99' }, agora)
   const estornada = aplicarEstorno(ativa, 'ORD1', agora)
   assert.equal(estornada.status, 'expirada')
   assert.equal(estornada.pedidos[0].estornado, true)
@@ -47,9 +62,9 @@ test('estorno tira os dias daquele pedido uma vez só', () => {
 
 test('pedido Pix leva valor do servidor e situação reconhece pago e estorno', () => {
   const corpo = corpoPedidoPix({ valor: PERIODOS.mensal.valor, referencia: 'akr-mensal-u1-a1b2c3d4e5', email: 'a@b.c', descricao: 'Pro' })
-  assert.equal(corpo.total_amount, '15.00')
+  assert.equal(corpo.total_amount, '9.99')
   assert.deepEqual(corpo.payer, { email: 'a@b.c' })
-  const teste = corpoPedidoPix({ valor: '15.00', referencia: 'akr-mensal-u1-a1b2c3d4e5', email: 'a@b.c', descricao: 'Pro', nomeTeste: 'APRO' })
+  const teste = corpoPedidoPix({ valor: '9.99', referencia: 'akr-mensal-u1-a1b2c3d4e5', email: 'a@b.c', descricao: 'Pro', nomeTeste: 'APRO' })
   assert.deepEqual(teste.payer, { email: 'test_payer@example.com', first_name: 'APRO' })
   assert.equal(corpo.transactions.payments[0].payment_method.id, 'pix')
   assert.equal(situacaoDoPedido({ status: 'processed', status_detail: 'accredited' }), 'pago')
@@ -101,7 +116,7 @@ function kvFalso() {
 }
 
 test('webhook pago grava o Pro no Firestore e no KV; repetido não soma', async () => {
-  const pedido = { id: 'ORD01XYZ', status: 'processed', status_detail: 'accredited', total_amount: '15.00', external_reference: 'akr-mensal-uid123-a1b2c3d4e5', transactions: { payments: [{ date_approved: new Date().toISOString() }] } }
+  const pedido = { id: 'ORD01XYZ', status: 'processed', status_detail: 'accredited', total_amount: '9.99', external_reference: 'akr-mensal-uid123-a1b2c3d4e5', transactions: { payments: [{ date_approved: new Date().toISOString() }] } }
   let documento = null
   let versao = 0
   const fetchOriginal = globalThis.fetch
@@ -160,7 +175,7 @@ test('teste grátis de 3 dias; pagar durante o teste soma o que falta dele', () 
   const teste = novoTeste(agora)
   assert.equal(teste.plano, 'teste')
   assert.equal(teste.expiraEm.getTime(), agora.getTime() + 3 * DIA)
-  const pro = aplicarPagamento(teste, { id: 'ORD1', periodo: 'mensal', valor: '15.00' }, new Date(agora.getTime() + DIA))
+  const pro = aplicarPagamento(teste, { id: 'ORD1', periodo: 'mensal', valor: '9.99' }, new Date(agora.getTime() + DIA))
   assert.equal(pro.plano, 'pro')
   assert.equal(pro.expiraEm.getTime(), agora.getTime() + 33 * DIA)
 })

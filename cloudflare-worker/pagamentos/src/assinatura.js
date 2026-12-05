@@ -3,8 +3,9 @@
 
 // Preço definido aqui, no servidor: o app só escolhe o período.
 export const PERIODOS = {
-  mensal: { valor: '15.00', dias: 30, nome: 'AkrGym Pro, 30 dias' },
-  anual: { valor: '119.90', dias: 365, nome: 'AkrGym Pro, 12 meses' },
+  mensal: { valor: '9.99', dias: 30, nome: 'AkrGym Pro, 30 dias' },
+  semestral: { valor: '54.90', dias: 180, nome: 'AkrGym Pro, 6 meses' },
+  anual: { valor: '89.90', dias: 365, nome: 'AkrGym Pro, 12 meses' },
 }
 const DIA_MS = 24 * 60 * 60 * 1000
 const paraData = valor => {
@@ -35,7 +36,7 @@ export function criarReferencia(periodo, uid, sufixo) {
 }
 
 export function lerReferencia(referencia) {
-  const partes = /^akr-(mensal|anual)-([A-Za-z0-9]{1,128})-([a-z0-9]{8,32})$/.exec(String(referencia || ''))
+  const partes = /^akr-(mensal|semestral|anual)-([A-Za-z0-9]{1,128})-([a-z0-9]{8,32})$/.exec(String(referencia || ''))
   return partes ? { periodo: partes[1], uid: partes[2] } : null
 }
 

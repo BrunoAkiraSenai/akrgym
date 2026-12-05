@@ -1,10 +1,12 @@
 import { getToken } from 'firebase/app-check'
 import { auth, appCheck } from '../firebase'
 
-// Preços só para mostrar: quem decide o valor cobrado é o servidor.
+// Preços só para mostrar: quem decide o valor cobrado é o servidor
+// (cloudflare-worker/pagamentos/src/assinatura.js). Do mais vantajoso ao mais caro.
 export const PERIODOS_PRO = [
-  { id: 'mensal', preco: 'R$ 15,00', duracao: '30 dias', detalhe: 'Renove quando quiser' },
-  { id: 'anual', preco: 'R$ 119,90', duracao: '12 meses', detalhe: 'Sai por R$ 9,99 ao mês' },
+  { id: 'anual', preco: 'R$ 89,90', duracao: '12 meses', porMes: 'R$ 7,49 por mês', economia: 'Economize R$ 29,98', destaque: 'Melhor preço' },
+  { id: 'semestral', preco: 'R$ 54,90', duracao: '6 meses', porMes: 'R$ 9,15 por mês', economia: 'Economize R$ 5,04' },
+  { id: 'mensal', preco: 'R$ 9,99', duracao: '30 dias', porMes: 'Renove quando quiser' },
 ]
 
 const URL_TESTE = 'https://akrgym-pagamentos-staging.akrgym-analisar-refeicao-worker.workers.dev'
@@ -32,9 +34,6 @@ async function chamar(caminho, corpo) {
     return { _erro: 'Sem conexão. Verifique a internet e tente de novo.' }
   }
 }
-
-/** Começa o teste grátis de uma conta nova (o servidor só dá uma vez por conta). */
-export const iniciarTeste = () => chamar('/teste', {})
 
 /** Pede o Pix do período. Devolve { qrCode, qrCodeBase64, link, expiraEm } ou { _erro }. */
 export async function gerarPix(periodo) {
