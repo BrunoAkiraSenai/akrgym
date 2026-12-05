@@ -87,7 +87,8 @@ O Akira acha esse estilo "fácil de entender, profissional e bem feito". Princí
 
 ## 5. Decisões do Akira
 
-- Manter só o tema escuro? (proposta: sim)
+- Tema: **só escuro** (decidido em 05/12). Da referência, copiar a organização, não as cores.
+- Botão "+" no meio do menu: **não** (decidido em 05/12).
 - A ordem das fases serve?
 - Preço aparece no topo do site? (proposta: sim)
 - Enviar capturas de apps de que gosta (Hevy, MacroFactor, Fitia...). A pesquisa não conseguiu ver as telas deles.
