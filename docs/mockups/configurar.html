@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rascunho: Configurar (antes e depois)</title>
+<style>
+  @import '/node_modules/@fontsource-variable/manrope/index.css';
+  @import '/node_modules/@fontsource-variable/archivo/index.css';
+  :root { --bg: #050807; --grupo: #121715; --linha: rgba(255,255,255,.07); --texto: #f4f7f5; --apoio: #9aa8a1; --brand: #20c48c; --perigo: #f87171; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px; background: #1d2220; color: var(--texto); font-family: 'Manrope Variable', system-ui, sans-serif; }
+  h1 { font: 800 22px 'Archivo Variable', sans-serif; margin: 0 0 4px; }
+  .nota { color: var(--apoio); margin: 0 0 24px; font-size: 14px; }
+  .pares { display: flex; flex-wrap: wrap; gap: 40px; }
+  .par { display: flex; gap: 20px; align-items: flex-start; }
+  .rotulo { font-size: 13px; font-weight: 700; color: var(--apoio); margin-bottom: 8px; text-transform: uppercase; letter-spacing: .08em; }
+  .tela { width: 375px; height: 812px; border-radius: 36px; overflow: hidden; border: 6px solid #000; background: var(--bg); position: relative; }
+  .tela > img { width: 100%; display: block; }
+  .rolagem { height: 100%; overflow-y: auto; padding: 56px 16px 110px; }
+  .titulo { font: 800 30px 'Archivo Variable', sans-serif; letter-spacing: -.02em; margin: 0; }
+  .sub { color: var(--apoio); font-size: 15px; margin: 4px 0 20px; }
+  .segmento { display: flex; background: var(--grupo); border-radius: 12px; padding: 3px; margin-bottom: 24px; }
+  .segmento span { flex: 1; text-align: center; padding: 9px 0; border-radius: 10px; font-size: 15px; font-weight: 600; color: var(--apoio); }
+  .segmento .ativo { background: #26302c; color: var(--texto); }
+  .cab-grupo { font-size: 13px; color: var(--apoio); margin: 0 4px 8px; }
+  .grupo { background: var(--grupo); border-radius: 14px; margin-bottom: 24px; overflow: hidden; }
+  .item { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 10px 16px; }
+  .item { position: relative; }
+  .item + .item::before { content: ''; position: absolute; top: 0; left: 54px; right: 0; border-top: 1px solid var(--linha); }
+  .ico { flex: none; width: 24px; height: 24px; color: var(--apoio); }
+  .item .txt { flex: 1; min-width: 0; }
+  .item .nome { font-size: 17px; font-weight: 600; }
+  .item .det { font-size: 14px; color: var(--apoio); margin-top: 2px; }
+  .item .valor { font-size: 16px; color: var(--apoio); }
+  .seta { flex: none; width: 18px; height: 18px; color: #5d6a64; }
+  .num { flex: none; width: 24px; text-align: center; font-size: 15px; font-weight: 700; color: var(--apoio); font-variant-numeric: tabular-nums; }
+  .selo { font-size: 12px; font-weight: 700; color: var(--brand); border: 1px solid rgba(32,196,140,.5); border-radius: 999px; padding: 3px 9px; }
+  .acao { color: var(--brand); font-size: 17px; font-weight: 600; }
+  .perigo { color: var(--perigo); font-size: 17px; font-weight: 600; }
+  .conta-topo { display: flex; align-items: center; gap: 14px; padding: 16px; }
+  .avatar { width: 56px; height: 56px; border-radius: 50%; background: #1f3a30; display: grid; place-items: center; font: 800 22px 'Archivo Variable', sans-serif; color: var(--brand); }
+  .menu { position: absolute; left: 0; right: 0; bottom: 0; height: 84px; background: rgba(5,8,7,.94); border-top: 1px solid var(--linha); display: flex; justify-content: space-around; padding-top: 10px; font-size: 11px; color: var(--apoio); }
+  .menu span { display: grid; justify-items: center; gap: 4px; }
+  .menu .on { color: var(--brand); }
+  ul.mudancas { color: var(--apoio); font-size: 14px; max-width: 420px; padding-left: 18px; }
+  ul.mudancas li { margin-bottom: 6px; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="alvo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="mais" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="coroa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m3 7 4.5 4L12 5l4.5 6L21 7l-2 12H5z"/></symbol>
+  <symbol id="paleta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.5-.8 1.5-1.6 0-1.3-1-1.6-1-2.9 0-1 .8-1.5 1.8-1.5H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7.5" r="1"/><circle cx="14.5" cy="7.5" r="1"/></symbol>
+  <symbol id="baixar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></symbol>
+  <symbol id="doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h6"/></symbol>
+  <symbol id="ajuda" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7"/><circle cx="12" cy="17" r=".6"/></symbol>
+</svg>
+
+<h1>Configurar: antes e depois</h1>
+<p class="nota">Rascunho estático para aprovar a direção. Não é o app funcionando; os dados são os do laboratório.</p>
+
+<div class="pares">
+  <div class="par">
+    <div><div class="rotulo">Treinos · antes</div><div class="tela"><img src="antes-treinos.jpg" alt=""></div></div>
+    <div><div class="rotulo">Treinos · depois</div>
+      <div class="tela"><div class="rolagem">
+        <h2 class="titulo">Configurar</h2>
+        <p class="sub">Tudo salvo na sua conta</p>
+        <div class="segmento"><span class="ativo">Treinos</span><span>Dieta</span><span>Conta</span></div>
+
+        <div class="grupo">
+          <div class="item"><svg class="ico"><use href="#alvo"/></svg><div class="txt"><div class="nome">Meta por semana</div></div><span class="valor">3 treinos</span><svg class="seta"><use href="#seta"/></svg></div>
+        </div>
+
+        <p class="cab-grupo">MINHAS DIVISÕES · NA ORDEM EM QUE VOCÊ TREINA</p>
+        <div class="grupo">
+          <div class="item"><span class="num">1</span><div class="txt"><div class="nome">Lower</div><div class="det">5 exercícios · 40 min</div></div><svg class="seta"><use href="#seta"/></svg></div>
+          <div class="item"><span class="num">2</span><div class="txt"><div class="nome">Upper A</div><div class="det">7 exercícios · 50 min</div></div><span class="selo">Próximo</span><svg class="seta"><use href="#seta"/></svg></div>
+          <div class="item"><span class="num">3</span><div class="txt"><div class="nome">Upper B (Treino C)</div><div class="det">5 exercícios · 40 min</div></div><svg class="seta"><use href="#seta"/></svg></div>
+          <div class="item"><svg class="ico" style="color:var(--brand)"><use href="#mais"/></svg><div class="txt"><span class="acao">Nova divisão</span></div></div>
+        </div>
+        <p class="cab-grupo" style="margin-top:-12px">Toque numa divisão para editar exercícios, cargas e descanso. Duplicar e excluir ficam lá dentro.</p>
+      </div>
+      <div class="menu"><span>Home</span><span>Dieta</span><span>Treinar</span><span>Evolução</span><span class="on">Configurar</span></div></div>
+    </div>
+  </div>
+
+  <div class="par">
+    <div><div class="rotulo">Conta · antes</div><div class="tela"><img src="antes-conta.jpg" alt=""></div></div>
+    <div><div class="rotulo">Conta · depois</div>
+      <div class="tela"><div class="rolagem">
+        <h2 class="titulo">Configurar</h2>
+        <p class="sub">Tudo salvo na sua conta</p>
+        <div class="segmento"><span>Treinos</span><span>Dieta</span><span class="ativo">Conta</span></div>
+
+        <div class="grupo"><div class="conta-topo"><div class="avatar">T</div><div class="txt"><div class="nome" style="font-size:17px;font-weight:700">teste@example.invalid</div><div class="det" style="color:var(--brand)">Pro até 25/12/2026</div></div></div></div>
+
+        <div class="grupo">
+          <div class="item"><svg class="ico"><use href="#coroa"/></svg><div class="txt"><div class="nome">Plano e pagamento</div><div class="det">Renovar, reembolso, uso da IA</div></div><svg class="seta"><use href="#seta"/></svg></div>
+          <div class="item"><svg class="ico"><use href="#paleta"/></svg><div class="txt"><div class="nome">Aparência</div></div><span class="valor">Esmeralda</span><svg class="seta"><use href="#seta"/></svg></div>
+        </div>
+
+        <div class="grupo">
+          <div class="item"><svg class="ico"><use href="#baixar"/></svg><div class="txt"><div class="nome">Baixar meus dados</div></div><svg class="seta"><use href="#seta"/></svg></div>
+          <div class="item"><svg class="ico"><use href="#doc"/></svg><div class="txt"><div class="nome">Termos e privacidade</div></div><svg class="seta"><use href="#seta"/></svg></div>
+          <div class="item"><svg class="ico"><use href="#ajuda"/></svg><div class="txt"><div class="nome">Ajuda</div></div><svg class="seta"><use href="#seta"/></svg></div>
+        </div>
+
+        <div class="grupo">
+          <div class="item"><div class="txt"><span class="acao" style="color:var(--texto)">Sair da conta</span></div></div>
+          <div class="item"><div class="txt"><span class="perigo">Excluir conta</span></div></div>
+        </div>
+      </div>
+      <div class="menu"><span>Home</span><span>Dieta</span><span>Treinar</span><span>Evolução</span><span class="on">Configurar</span></div></div>
+    </div>
+  </div>
+</div>
+
+<h1 style="margin-top:32px">O que muda</h1>
+<ul class="mudancas">
+  <li>Cada coisa vira uma linha: ícone, nome, valor e seta. Texto de 17 px.</li>
+  <li>Cartões lisos, sem borda verde nem brilho. A cor de destaque aparece só no que é ação ou status.</li>
+  <li>Editar, duplicar e excluir saem da lista e vão para dentro da divisão.</li>
+  <li>Na Conta, a tabela de planos sai da tela principal e fica em "Plano e pagamento".</li>
+  <li>O que já funciona continua igual: só muda a organização e o visual.</li>
+</ul>
+</body>
+</html>
