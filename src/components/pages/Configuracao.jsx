@@ -2,8 +2,9 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { collection, doc, getDoc, getDocs, limit, orderBy, query, setDoc } from 'firebase/firestore'
 import { signOut } from 'firebase/auth'
 import { auth, db } from '../../firebase'
-import { ArrowDown, ArrowUp, Plus, AlertTriangle, Loader, ChevronDown, X, Trash, LogOut, UserCircle, Sparkles, RefreshCw, Palette, Dumbbell, Apple, CheckCircle2, Download, Clock3, Copy, Pencil, Check, CircleDot, Timer, Settings2, NotebookPen, Flame } from 'lucide-react'
+import { ArrowDown, ArrowUp, Plus, AlertTriangle, Loader, ChevronDown, X, Trash, LogOut, UserCircle, Sparkles, RefreshCw, Palette, Dumbbell, Apple, CheckCircle2, Download, Clock3, Copy, Pencil, Check, CircleDot, Timer, Settings2, NotebookPen, Flame, ChevronRight, Crown, FileText, ShieldCheck, CircleHelp, Target } from 'lucide-react'
 import { useUser } from '../../context/UserContext'
+import { useContaAtual } from '../../context/ContaContext'
 import { calcularMacrosIA } from '../../utils/gemini'
 import { THEMES, useTheme } from '../../utils/themes'
 import { baixarDados } from '../../utils/contaStore'
@@ -74,6 +75,13 @@ export default function Configuracao({ abaInicial }) {
   const [expandedKey, setExpandedKey] = useState(null)
   const [expandedMeal, setExpandedMeal] = useState(null)
   const [calculadoraAberta, setCalculadoraAberta] = useState(false)
+  // Linha aberta na aba Conta ('plano' ou 'aparencia'); uma por vez.
+  const [contaAberta, setContaAberta] = useState(null)
+  const alternarConta = id => setContaAberta(atual => (atual === id ? null : id))
+  const { plano, expiraEm } = useContaAtual()
+  const textoPlano = expiraEm instanceof Date && !Number.isNaN(expiraEm.getTime())
+    ? `${plano.nome} até ${expiraEm.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' })}`
+    : `Plano ${plano.nome}`
   // Divisão que a Home sugere como próxima (pela ordem e pelo último treino).
   const [proximaChave, setProximaChave] = useState(null)
   const [showNewRoutine, setShowNewRoutine] = useState(false)
@@ -673,30 +681,29 @@ export default function Configuracao({ abaInicial }) {
       <div role="tabpanel" id={`settings-panel-${aba}`} aria-labelledby={`settings-tab-${aba}`} tabIndex={0}>
       {aba === 'conta' ? (
         <section className="cfg-section" aria-labelledby="conta-heading">
-          <div className="cfg-section-head"><div><h2 id="conta-heading" className="cfg-title">Conta</h2><p className="cfg-subtitle">Seu acesso, seus dados e a aparência do app.</p></div></div>
-          <div className="settings-account card-premium">
-            <div className="settings-account-avatar"><UserCircle size={24} /></div>
-            <div className="min-w-0 flex-1">
-              <div className="truncate text-sm font-semibold text-white">{user.isAnonymous ? 'Visitante' : user.email}</div>
-              <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
-                <span className={`settings-status ${user.isAnonymous ? 'settings-status-warning' : 'settings-status-success'}`}>
-                  <span className="settings-status-dot" /> {user.isAnonymous ? 'Conta anônima' : 'Conta sincronizada'}
-                </span>
-                <span className="font-mono text-white/50">UID {user.uid.slice(0, 8)}...</span>
-              </div>
+          <h2 id="conta-heading" className="sr-only">Conta</h2>
+          <div className="cfg-grupo cfg-conta-topo">
+            <div className="cfg-avatar" aria-hidden="true">{user.isAnonymous ? <UserCircle size={26} /> : (user.email || '?').charAt(0).toUpperCase()}</div>
+            <div className="cfg-linha-txt">
+              <strong className="truncate">{user.isAnonymous ? 'Visitante' : user.email}</strong>
+              <small className={user.isAnonymous ? 'cfg-status-aviso' : 'cfg-status-ok'}>{user.isAnonymous ? 'Conta anônima: crie uma conta para guardar' : textoPlano}</small>
             </div>
-            <button type="button" onClick={() => signOut(auth)} className="settings-account-action" title="Sair da conta">
-              <LogOut size={15} /> <span className="hidden sm:inline">Sair</span>
-            </button>
           </div>
 
-          <ContaPlano user={user} />
-
-          <div className="settings-appearance card-premium cfg-block">
-            <div className="flex items-center gap-2">
-              <Palette size={16} className="text-emerald-400" aria-hidden="true" />
-              <h3 className="cfg-block-title">Aparência</h3>
-            </div>
+          <div className="cfg-grupo">
+            <button type="button" className="cfg-linha" aria-expanded={contaAberta === 'plano'} onClick={() => alternarConta('plano')}>
+              <Crown className="cfg-linha-ico" aria-hidden="true" />
+              <span className="cfg-linha-txt"><strong>Plano e pagamento</strong><small>Renovar, reembolso, uso da IA</small></span>
+              <ChevronRight className="cfg-linha-seta" aria-hidden="true" />
+            </button>
+            {contaAberta === 'plano' && <div className="cfg-painel cfg-painel-plano"><ContaPlano user={user} /></div>}
+            <button type="button" className="cfg-linha" aria-expanded={contaAberta === 'aparencia'} onClick={() => alternarConta('aparencia')}>
+              <Palette className="cfg-linha-ico" aria-hidden="true" />
+              <span className="cfg-linha-txt"><strong>Aparência</strong></span>
+              <span className="cfg-linha-valor">{THEMES.find(t => t.id === themeId)?.name}</span>
+              <ChevronRight className="cfg-linha-seta" aria-hidden="true" />
+            </button>
+            {contaAberta === 'aparencia' && <div className="cfg-painel">
             <p className="cfg-subtitle">A cor escolhida fica salva neste aparelho.</p>
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
               {THEMES.map((t) => (
@@ -714,21 +721,38 @@ export default function Configuracao({ abaInicial }) {
                 </button>
               ))}
             </div>
+            </div>}
           </div>
 
-          <section className="settings-export card-premium" aria-labelledby="exportar-dados-heading">
-            <div className="settings-account-avatar"><Download size={18} /></div>
-            <div className="min-w-0 flex-1">
-              <h3 id="exportar-dados-heading" className="text-sm font-semibold text-white">Seus dados</h3>
-              <p className="mt-1 text-xs leading-relaxed text-neutral-500">Baixe uma cópia da sua configuração, treinos, diário alimentar e medidas.</p>
-            </div>
-            <button type="button" onClick={exportarDados} disabled={exportando} className="settings-action settings-action-outline shrink-0">
-              {exportando ? <Loader size={14} className="animate-spin" /> : <Download size={14} />}
-              {exportando ? 'Preparando...' : 'Exportar JSON'}
+          <div className="cfg-grupo">
+            <button type="button" className="cfg-linha" onClick={exportarDados} disabled={exportando}>
+              {exportando ? <Loader className="cfg-linha-ico animate-spin" aria-hidden="true" /> : <Download className="cfg-linha-ico" aria-hidden="true" />}
+              <span className="cfg-linha-txt"><strong>{exportando ? 'Preparando...' : 'Baixar meus dados'}</strong><small>Treinos, dieta e medidas num arquivo JSON</small></span>
             </button>
-          </section>
+            <a className="cfg-linha" href="/termos.html" target="_blank" rel="noopener">
+              <FileText className="cfg-linha-ico" aria-hidden="true" />
+              <span className="cfg-linha-txt"><strong>Termos de uso</strong></span>
+              <ChevronRight className="cfg-linha-seta" aria-hidden="true" />
+            </a>
+            <a className="cfg-linha" href="/privacidade.html" target="_blank" rel="noopener">
+              <ShieldCheck className="cfg-linha-ico" aria-hidden="true" />
+              <span className="cfg-linha-txt"><strong>Privacidade</strong></span>
+              <ChevronRight className="cfg-linha-seta" aria-hidden="true" />
+            </a>
+            <a className="cfg-linha" href="/ajuda.html" target="_blank" rel="noopener">
+              <CircleHelp className="cfg-linha-ico" aria-hidden="true" />
+              <span className="cfg-linha-txt"><strong>Ajuda</strong></span>
+              <ChevronRight className="cfg-linha-seta" aria-hidden="true" />
+            </a>
+          </div>
 
-          <ExcluirConta user={user} />
+          <div className="cfg-grupo">
+            <button type="button" className="cfg-linha" onClick={() => signOut(auth)}>
+              <LogOut className="cfg-linha-ico" aria-hidden="true" />
+              <span className="cfg-linha-txt"><strong>Sair da conta</strong></span>
+            </button>
+            <ExcluirConta user={user} linha />
+          </div>
         </section>
       ) : loading ? (
         <div className="space-y-2"><div className="skeleton skeleton-card" /><div className="skeleton skeleton-card" /></div>
@@ -736,28 +760,19 @@ export default function Configuracao({ abaInicial }) {
         <div role="status" className="cfg-empty card-premium"><p>Não foi possível carregar seu plano com segurança.</p><button type="button" onClick={carregar} className="settings-action settings-action-outline">Tentar novamente</button></div>
       ) : aba === 'treinos' ? (
           <section className="cfg-section" aria-labelledby="treinos-heading">
-            <div className="cfg-section-head">
-              <div><h2 id="treinos-heading" className="cfg-title">Meus treinos</h2><p className="cfg-subtitle">Suas divisões na ordem em que você treina. Toque em Editar para mudar exercícios, cargas e descanso.</p></div>
-              <button type="button" onClick={() => setShowNewRoutine(true)} className="cfg-btn cfg-btn-primary"><Plus size={16} aria-hidden="true" /> Nova divisão</button>
+            <h2 id="treinos-heading" className="sr-only">Meus treinos</h2>
+            <div className="cfg-grupo">
+              <label className="cfg-linha">
+                <Target className="cfg-linha-ico" aria-hidden="true" />
+                <span className="cfg-linha-txt"><strong>Meta por semana</strong></span>
+                <select className="cfg-linha-select" value={normalizarMetaSemanal(config.metaTreinosSemana)} onChange={e => { setConfig(atual => ({ ...atual, metaTreinosSemana: Number(e.target.value) })); setAlteracaoPendente(true) }}>
+                  {[1, 2, 3, 4, 5, 6, 7].map(n => <option key={n} value={n}>{n} {n === 1 ? 'treino' : 'treinos'}</option>)}
+                </select>
+              </label>
             </div>
 
-            <label className="settings-weekly-goal card-premium">
-              <span><strong>Meta de treinos por semana</strong><small>Usada na constância da Home e da Evolução.</small></span>
-              <select value={normalizarMetaSemanal(config.metaTreinosSemana)} onChange={e => { setConfig(atual => ({ ...atual, metaTreinosSemana: Number(e.target.value) })); setAlteracaoPendente(true) }}>
-                {[1, 2, 3, 4, 5, 6, 7].map(n => <option key={n} value={n}>{n} {n === 1 ? 'treino' : 'treinos'}</option>)}
-              </select>
-            </label>
-
-            {showNewRoutine && (
-              <div className="cfg-card card-premium cfg-new">
-                <label className="settings-field"><span>Nome da nova divisão</span><input type="text" maxLength={60} placeholder="Ex.: Upper A, Pernas, Push" value={newNome} onChange={e => setNewNome(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') addRoutine() }} autoFocus /></label>
-                <div className="cfg-actions-end"><button type="button" onClick={() => { setShowNewRoutine(false); setNewNome('') }} className="cfg-btn cfg-btn-ghost">Cancelar</button><button type="button" onClick={addRoutine} disabled={!newNome.trim()} className="cfg-btn cfg-btn-primary"><Plus size={16} aria-hidden="true" /> Criar divisão</button></div>
-              </div>
-            )}
-
-            {Object.entries(config.treinos || {}).length === 0 && !showNewRoutine && <div className="settings-empty card-premium"><Dumbbell size={22} /><h2>Nenhuma divisão criada</h2><p>Crie sua primeira divisão para começar a montar o treino.</p></div>}
-
-            <div className="cfg-list">
+            <p className="cfg-grupo-cab">Minhas divisões, na ordem em que você treina</p>
+            <div className="cfg-grupo">
               {/* As refs só são lidas nos eventos (foco, saída e escolha do exercício), não ao desenhar. */}
               {/* eslint-disable-next-line react-hooks/refs */}
               {ordenarRotinas(config.treinos).map(([key, rotina], index, lista) => {
@@ -766,22 +781,16 @@ export default function Configuracao({ abaInicial }) {
                 const duracao = estimarDuracaoMinutos(rotina.exercicios)
                 const nomeRotina = rotina.nome || key
                 return (
-                  <article key={key} ref={node => { if (node) routineRefs.current[key] = node; else delete routineRefs.current[key] }} className={`cfg-card card-premium ${isOpen ? 'is-open' : ''}`}>
-                    <div className="cfg-card-head">
-                      <span className="cfg-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
-                      <div className="cfg-card-info">
+                  <article key={key} ref={node => { if (node) routineRefs.current[key] = node; else delete routineRefs.current[key] }} className={`cfg-divisao ${isOpen ? 'is-open' : ''}`}>
+                    <button type="button" className="cfg-linha" onClick={() => setExpandedKey(isOpen ? null : key)} aria-expanded={isOpen} aria-label={`${isOpen ? 'Fechar' : 'Editar'} ${nomeRotina}`}>
+                      <span className="cfg-linha-num" aria-hidden="true">{index + 1}</span>
+                      <span className="cfg-linha-txt">
                         <strong>{nomeRotina}</strong>
                         <small>{exerciseCount} {exerciseCount === 1 ? 'exercício' : 'exercícios'}{duracao ? ` · ≈ ${duracao} min` : ''}</small>
-                      </div>
+                      </span>
                       {proximaChave === key && <span className="cfg-badge" title="A Home sugere esta divisão no próximo treino">Próximo</span>}
-                      <div className="cfg-card-actions">
-                        <button type="button" onClick={() => setExpandedKey(isOpen ? null : key)} className={`cfg-btn ${isOpen ? 'cfg-btn-ghost' : 'cfg-btn-outline'}`} aria-expanded={isOpen}>
-                          {isOpen ? <><ChevronDown size={16} aria-hidden="true" className="rotate-180" /> Fechar</> : <><Pencil size={15} aria-hidden="true" /> Editar</>}
-                        </button>
-                        <button type="button" onClick={() => duplicarDivisao(key)} className="cfg-icon-btn" aria-label={`Duplicar ${nomeRotina}`} title="Duplicar divisão"><Copy size={16} aria-hidden="true" /></button>
-                        <button type="button" onClick={() => pedirExclusaoRotina(key)} className="cfg-icon-btn cfg-icon-danger" aria-label={`Excluir ${nomeRotina}`} title="Excluir divisão"><Trash size={16} aria-hidden="true" /></button>
-                      </div>
-                    </div>
+                      <ChevronRight className="cfg-linha-seta" aria-hidden="true" />
+                    </button>
 
                     {isOpen && <div className="cfg-editor">
                       <div className="cfg-editor-row">
@@ -891,11 +900,29 @@ export default function Configuracao({ abaInicial }) {
                         {exerciseCount > 0 && <button type="button" onClick={() => addExercise(key)} className="cfg-btn cfg-btn-ghost"><Plus size={16} aria-hidden="true" /> Adicionar exercício</button>}
                         <button type="button" onClick={concluirEdicao} className="cfg-btn cfg-btn-solid"><Check size={16} aria-hidden="true" /> Concluir</button>
                       </div>
+                      <div className="cfg-editor-extra" role="group" aria-label={`Mais ações de ${nomeRotina}`}>
+                        <button type="button" onClick={() => duplicarDivisao(key)} className="cfg-btn cfg-btn-ghost" aria-label={`Duplicar ${nomeRotina}`}><Copy size={16} aria-hidden="true" /> Duplicar divisão</button>
+                        <button type="button" onClick={() => pedirExclusaoRotina(key)} className="cfg-btn cfg-btn-ghost cfg-btn-perigo" aria-label={`Excluir ${nomeRotina}`}><Trash size={16} aria-hidden="true" /> Excluir divisão</button>
+                      </div>
                     </div>}
                   </article>
                 )
               })}
+              {showNewRoutine ? (
+                <div className="cfg-painel cfg-new">
+                  <label className="settings-field"><span>Nome da nova divisão</span><input type="text" maxLength={60} placeholder="Ex.: Upper A, Pernas, Push" value={newNome} onChange={e => setNewNome(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') addRoutine() }} autoFocus /></label>
+                  <div className="cfg-actions-end"><button type="button" onClick={() => { setShowNewRoutine(false); setNewNome('') }} className="cfg-btn cfg-btn-ghost">Cancelar</button><button type="button" onClick={addRoutine} disabled={!newNome.trim()} className="cfg-btn cfg-btn-primary"><Plus size={16} aria-hidden="true" /> Criar divisão</button></div>
+                </div>
+              ) : (
+                <button type="button" onClick={() => setShowNewRoutine(true)} className="cfg-linha">
+                  <Plus className="cfg-linha-ico cfg-linha-ico-acao" aria-hidden="true" />
+                  <span className="cfg-linha-txt"><strong className="cfg-linha-acao">Nova divisão</strong></span>
+                </button>
+              )}
             </div>
+            {totalTreinos === 0
+              ? <p className="cfg-grupo-nota">Nenhuma divisão ainda. Crie a primeira para montar o treino.</p>
+              : <p className="cfg-grupo-nota">Toque numa divisão para editar exercícios, cargas e descanso. Duplicar e excluir ficam lá dentro.</p>}
           </section>
       ) : (
         <section className="cfg-section" aria-labelledby="dieta-heading">
@@ -982,7 +1009,7 @@ export default function Configuracao({ abaInicial }) {
         onCancel={() => setConfirmacao(null)}
       />
 
-      <div className="settings-footer"><button type="button" onClick={() => signOut(auth)} className="settings-logout"><LogOut size={15} /> Sair da conta</button><span>AkrGym v{import.meta.env.VITE_APP_VERSION || '3.2'} · {new Date().getFullYear()}</span></div>
+      <div className="settings-footer"><span>AkrGym v{import.meta.env.VITE_APP_VERSION || '3.2'} · {new Date().getFullYear()}</span></div>
     </div>
   )
 }
