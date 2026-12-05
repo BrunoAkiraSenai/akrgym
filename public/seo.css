@@ -102,6 +102,30 @@ h3 { margin: 0 0 .4rem; font-size: 1.05rem; font-weight: 700; letter-spacing: -.
   .seo-demo-midia { max-width: 18rem; margin-inline: auto; }
 }
 
+/* Preço no topo, tabela de planos e perguntas frequentes. */
+.seo-hero-preco { margin: 1.1rem 0 0; color: var(--muted); font-size: .9rem; }
+.seo-hero-preco a { color: var(--text); text-decoration: none; }
+.seo-hero-preco strong { color: var(--brand); }
+.seo-precos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1.6rem; }
+.seo-preco { position: relative; padding: 1.4rem; border: 1px solid var(--border); border-radius: 1rem; background: var(--surface); }
+.seo-preco.is-destaque { border-color: var(--brand); background: linear-gradient(160deg, rgba(var(--brand-rgb), .12), rgba(var(--brand-rgb), .02)), var(--surface); }
+.seo-preco h3 { color: var(--muted); font-size: 1rem; }
+.seo-section .seo-preco-valor { margin: .2rem 0 .3rem; color: var(--text); font-family: var(--display); font-size: 2rem; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.seo-section .seo-preco-mes { margin: 0; font-size: .88rem; }
+.seo-preco-selo { position: absolute; top: -.75rem; right: 1rem; padding: .2rem .7rem; border: 1px solid var(--brand); border-radius: 999px; background: var(--bg); color: var(--text); font-size: .75rem; font-weight: 700; }
+.seo-preco-garantias { display: grid; gap: .5rem; margin: 1.3rem 0 0; padding: 0; list-style: none; color: var(--muted); font-size: .92rem; }
+.seo-preco-garantias li { display: flex; align-items: center; gap: .6rem; }
+.seo-preco-garantias .seo-ico { flex: none; color: var(--brand); }
+.seo-faq { display: grid; gap: .6rem; margin-top: 1.4rem; max-width: 52rem; }
+.seo-faq details { border: 1px solid var(--border); border-radius: .9rem; background: var(--surface); }
+.seo-faq summary { cursor: pointer; padding: 1rem 1.2rem; font-family: var(--display); font-weight: 700; list-style-position: inside; }
+.seo-faq details[open] summary { color: var(--brand); }
+.seo-faq details p { margin: 0; padding: 0 1.2rem 1.1rem; }
+.seo-faq a { color: var(--brand); }
+@media (max-width: 680px) {
+  .seo-precos { grid-template-columns: 1fr; gap: 1.2rem; }
+}
+
 /* Passos numerados: lista simples (seo-list) ou em linha com ícones (seo-passos). */
 .seo-list { display: grid; gap: .7rem; margin: 1.4rem 0 0; padding: 0; list-style: none; }
 .seo-list li { padding: 1rem 1.15rem; border: 1px solid var(--border); border-left: 3px solid var(--brand); border-radius: .85rem; background: var(--surface); color: var(--muted); }
