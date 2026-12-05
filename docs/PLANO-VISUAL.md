@@ -45,7 +45,17 @@ Cada fase é publicada separada, na ordem abaixo.
 - Gravação de treino refeita numa semana com treinos.
 - Sem depoimentos ou números inventados.
 
+### Referência do Akira (app OKOK, 05/12)
+O Akira acha esse estilo "fácil de entender, profissional e bem feito". Princípios a seguir:
+- Uma coisa por linha: ícone, texto grande (cerca de 17 px) e seta.
+- Itens relacionados agrupados num cartão, separados por linha fina, sem borda colorida nem brilho.
+- Um só estilo de ícone (contorno, mesma espessura) e uma só cor de destaque.
+- Hierarquia simples: título grande, uma linha cinza de apoio, no máximo um cartão chamativo.
+- Muito espaço vazio e pouco texto em maiúsculas.
+
 ### Fase 2: base visual (sem mudar layout)
+- Menos enfeite: tirar brilhos, gradientes e bordas verdes da maioria dos cartões; rótulos em maiúsculas só onde ajudam.
+- Configurar no formato de lista agrupada (como a referência).
 - Escala única: 6 tamanhos de texto, mínimo de 12 px; 3 arredondamentos; espaçamento em múltiplos de 4.
 - Números alinhados (algarismos tabulares) em carga, tempo e macros.
 - Alvos de toque de pelo menos 44 px (48 no treino).
