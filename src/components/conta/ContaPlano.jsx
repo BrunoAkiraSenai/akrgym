@@ -37,7 +37,8 @@ export default function ContaPlano({ user }) {
 }
 
 // Exclusão da conta e de todos os dados (LGPD). Fica por último, depois de exportar.
-export function ExcluirConta({ user }) {
+// `linha`: fechado, aparece só como uma linha vermelha da lista da Conta.
+export function ExcluirConta({ user, linha = false }) {
   const [aberto, setAberto] = useState(false)
   const [confirmacao, setConfirmacao] = useState('')
   const [etapa, setEtapa] = useState(null)
@@ -59,8 +60,12 @@ export function ExcluirConta({ user }) {
     }
   }
 
+  if (linha && !aberto) {
+    return <button type="button" onClick={() => setAberto(true)} className="cfg-linha cfg-linha-perigo"><span className="cfg-linha-txt"><strong>Excluir conta</strong></span></button>
+  }
+
   return (
-      <section className="settings-delete card-premium" aria-labelledby="excluir-heading">
+      <section className={`settings-delete ${linha ? 'cfg-painel' : 'card-premium'}`} aria-labelledby="excluir-heading">
         <div className="min-w-0">
           <h2 id="excluir-heading" className="text-sm font-semibold text-white">Excluir conta</h2>
           <p className="mt-1 text-xs leading-relaxed text-neutral-500">Apaga para sempre treinos, dieta, medidas, perfil de amigos e o seu login. Exporte seus dados antes, se quiser guardar uma cópia.</p>

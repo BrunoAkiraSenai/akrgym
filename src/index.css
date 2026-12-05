@@ -1987,6 +1987,44 @@ button.home-next:focus-visible { outline: 2px solid var(--brand-bright); outline
 .cfg-actions-end { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.5rem; }
 .cfg-new { display: flex; flex-direction: column; gap: 0.8rem; padding: 1rem; }
 
+/* Lista agrupada (fase 2): uma coisa por linha, cartão liso, linha fina entre itens. */
+.cfg-grupo { overflow: hidden; border-radius: 14px; background: var(--bg-card-solid); }
+.cfg-grupo > * + *::before, .cfg-divisao + *::before { content: ''; position: absolute; top: 0; left: 3.5rem; right: 0; border-top: 1px solid var(--settings-border); }
+.cfg-grupo > *, .cfg-divisao { position: relative; }
+.cfg-grupo-cab { margin: 0.5rem 0.25rem -0.4rem; color: var(--text-secondary); font-size: 0.8rem; font-weight: 600; }
+.cfg-grupo-nota { margin: -0.4rem 0.25rem 0; color: var(--text-secondary); font-size: 0.8rem; line-height: 1.45; }
+.cfg-linha { display: flex; width: 100%; align-items: center; gap: 0.875rem; min-height: 3.5rem; padding: 0.625rem 1rem; color: var(--text-primary); text-align: left; text-decoration: none; background: transparent; cursor: pointer; transition: background-color var(--transition-fast); }
+.cfg-linha:disabled { cursor: default; opacity: 0.6; }
+@media (hover: hover) { .cfg-linha:hover:enabled, a.cfg-linha:hover { background: rgba(255,255,255,0.03); } }
+.cfg-linha:focus-visible { outline: 2px solid var(--brand-bright); outline-offset: -2px; }
+.cfg-linha-ico { width: 1.5rem; height: 1.5rem; flex-shrink: 0; color: var(--text-secondary); stroke-width: 1.8; }
+.cfg-linha-ico-acao, .cfg-linha-acao { color: var(--brand-bright); }
+.cfg-linha-num { width: 1.5rem; flex-shrink: 0; color: var(--text-secondary); font-size: 0.95rem; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+.cfg-linha-txt { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 0.125rem; }
+.cfg-linha-txt strong { overflow: hidden; color: inherit; font-size: 1.0625rem; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.cfg-linha-txt small { color: var(--text-secondary); font-size: 0.875rem; }
+.cfg-linha-valor { flex-shrink: 0; color: var(--text-secondary); font-size: 1rem; }
+.cfg-linha-seta { width: 1.125rem; height: 1.125rem; flex-shrink: 0; color: var(--text-secondary); opacity: 0.6; transition: transform var(--transition-fast); }
+.cfg-linha[aria-expanded="true"] .cfg-linha-seta { transform: rotate(90deg); }
+.cfg-linha-select { min-height: 2.75rem; flex-shrink: 0; border: 0; border-radius: 0.625rem; padding: 0 0.75rem; color: var(--text-secondary); background: rgba(255,255,255,0.05); font-size: 1rem; }
+.cfg-linha-perigo { color: #f87171; }
+.cfg-linha-perigo .cfg-linha-txt strong { padding-left: 2.375rem; }
+.cfg-painel { display: flex; flex-direction: column; gap: 0.75rem; padding: 0.25rem 1rem 1rem; }
+.cfg-painel.settings-delete { padding-top: 1rem; border: 0; }
+/* Dentro do painel, os blocos do plano perdem a moldura própria. */
+.cfg-painel-plano > .settings-plan { padding: 0.5rem 0; border: 0; background: none; box-shadow: none; }
+.cfg-painel-plano > .settings-plan::before { display: none; }
+.cfg-conta-topo { display: flex; align-items: center; gap: 0.875rem; padding: 1rem; }
+.cfg-avatar { display: grid; width: 3.5rem; height: 3.5rem; flex-shrink: 0; place-items: center; border-radius: 999px; color: var(--brand-bright); background: rgba(var(--brand-rgb),0.14); font-family: var(--font-display); font-size: 1.375rem; font-weight: 800; }
+.cfg-status-ok { color: var(--brand-bright) !important; }
+.cfg-status-aviso { color: #fbbf24 !important; }
+.cfg-divisao.is-open { background: rgba(255,255,255,0.02); }
+.cfg-divisao > .cfg-editor { border-top: 1px solid var(--settings-border); }
+.cfg-editor-extra { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; padding-top: 0.75rem; border-top: 1px solid var(--settings-border); }
+.cfg-btn-perigo { color: #f87171; }
+[data-theme="lava"] .cfg-status-aviso { color: #a16207 !important; }
+[data-theme="lava"] .cfg-linha-perigo, [data-theme="lava"] .cfg-btn-perigo { color: #b91c1c; }
+
 /* Exercício */
 .cfg-exercise { display: flex; flex-direction: column; gap: 0.75rem; padding: 0.85rem; }
 .cfg-exercise-top { display: flex; align-items: flex-start; gap: 0.6rem; }

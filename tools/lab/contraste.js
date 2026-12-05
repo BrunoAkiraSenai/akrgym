@@ -90,7 +90,9 @@ const TELAS = [[], ['Dieta'], ['Dieta', 'Estat'], ['Dieta', 'Amigos'], ['Treinar
 const espera = (ms) => new Promise((r) => setTimeout(r, ms))
 const semAcento = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').trim()
 function clicar(rotulo, dentro) {
-  const alvo = [...document.querySelectorAll(`${dentro} button, ${dentro} [role="tab"]`)].find((b) => semAcento(b.textContent).startsWith(rotulo))
+  // Texto visível primeiro; depois o nome acessível (as linhas de divisão começam pelo número).
+  const botoes = [...document.querySelectorAll(`${dentro} button, ${dentro} [role="tab"]`)]
+  const alvo = botoes.find((b) => semAcento(b.textContent).startsWith(rotulo)) || botoes.find((b) => semAcento(b.getAttribute('aria-label') || '').startsWith(rotulo))
   if (!alvo) return false
   alvo.click()
   return true
